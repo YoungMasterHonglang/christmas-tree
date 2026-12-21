@@ -210,7 +210,7 @@
     linear-gradient(180deg, #f7eedf, #e7d8c1);
   box-shadow: 0 8px 22px rgba(36, 26, 17, 0.26);
   transform: translate3d(0, 7%, 0) scale(0.95);
-  transition: transform 0.9s var(--ease-out) 0.25s;
+  transition: transform 0.72s var(--ease-out) 0.38s;
 }
 
 .env-letter-inner {

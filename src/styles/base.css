@@ -870,4 +870,9 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .envelope.is-opening .env-flap,
+  .envelope.is-opening .env-letter {
+    transition-delay: 0s !important;
+  }
 }
