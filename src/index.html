@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050912">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="冬夜星信：把祝福写进纸雕贺卡，点亮一棵由纯代码生成的粒子圣诞树。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>冬夜星信 · NOËL LETTER</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081220'/%3E%3Cpath d='M32 9l5.6 17.4L55 32l-17.4 5.6L32 55l-5.6-17.4L9 32l17.4-5.6z' fill='%23f1cd8e'/%3E%3C/svg%3E">
+  <style id="app-styles">/*__STYLES__*/</style>
+</head>
+<body>
+  <a class="skip-link" href="#app-root">跳到主要内容</a>
+  <div id="app-root"></div>
+
+  <template id="app-shell-template">
+    <div class="app" id="app" data-mode="main" data-scene="seal" data-editor-open="false" data-clean="false" data-renderer="webgl2">
+      <div class="stage" aria-hidden="false">
+        <div class="story-sky" aria-hidden="true">
+          <span class="sky-aurora sky-aurora--a"></span>
+          <span class="sky-aurora sky-aurora--b"></span>
+          <span class="sky-stars"></span>
+          <span class="sky-hill sky-hill--far"></span>
+          <span class="sky-hill sky-hill--near"></span>
+        </div>
+        <canvas id="tree-canvas" class="tree-canvas" tabindex="0" role="img" aria-label="粒子圣诞树。拖动旋转视角，滚轮或双指缩放，方向键微调，双击或按 Home 复位。"></canvas>
+        <div class="tree-vignette" aria-hidden="true"></div>
+        <div id="tree-focus" class="tree-focus" aria-hidden="true"></div>
+        <div id="tree-photo-layer" class="photo-layer" aria-label="挂在星树上的照片"></div>
+        <div class="scene-grain" aria-hidden="true"></div>
+      </div>
+
+      <header class="topbar" aria-label="主导航">
+        <button class="brand" id="brand-btn" type="button" aria-label="冬夜星信，回到信封开场" title="回到信封">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 4.5l3.5 10.9L34.5 20l-11 4.6L20 35.5l-3.5-10.9L5.5 20l11-4.6z" fill="currentColor"/>
+              <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-opacity=".35"/>
+              <circle cx="29.5" cy="9.5" r="1.4" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-cn">冬夜星信</span>
+            <span class="brand-en">NOËL LETTER</span>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <button class="tool-btn story-only" id="skip-story-btn" type="button" aria-label="跳过开场，直接赏树">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5l5 5-5 5"/></svg>
+            <span class="btn-label">直接赏树</span>
+          </button>
+          <button class="tool-btn tree-only" id="reread-btn" type="button" aria-label="回看贺卡">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 7.5l7.5 6 7.5-6"/></svg>
+            <span class="btn-label">回看贺卡</span>
+          </button>
+          <button class="tool-btn tree-only" id="sound-btn" type="button" aria-label="关闭八音盒音乐" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10H4z"/><path class="sound-wave" d="M15 9.5a4 4 0 010 5m2.5-7.5a7 7 0 010 10"/></svg>
+            <span class="btn-label">音乐</span>
+          </button>
+          <button class="tool-btn tree-only" id="pause-btn" type="button" aria-label="暂停动画" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8.5 6v12m7-12v12"/><path class="play-icon" d="M8 5.5l10 6.5-10 6.5z"/></svg>
+            <span class="btn-label">暂停</span>
+          </button>
+          <button class="tool-btn tree-only" id="replay-btn" type="button" aria-label="重播星树生长">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8.5V4m0 0h-4.5M19 4l-3.2 3.2a7 7 0 10.8 9.5"/></svg>
+            <span class="btn-label">重播</span>
+          </button>
+          <button class="tool-btn tree-only" id="clean-btn" type="button" aria-label="清屏，只留下星树">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></svg>
+            <span class="btn-label">清屏</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section id="seal-scene" class="scene seal-scene" aria-labelledby="seal-title">
+          <div class="seal-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span>A WINTER LETTER <span class="dot">·</span> 2026</p>
+            <h1 id="seal-title">有人把冬天，<br><em>写成了一封信。</em></h1>
+            <p class="lede">松林、初雪、微光，还有一句没说出口的想念，都封存在这枚火漆里。拆开它，把这一夜点亮。</p>
+            <div class="story-cta">
+              <button id="open-letter-btn" class="btn btn-gold btn-lg" type="button">
+                <span>拆开这封信</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5l5 5-5 5"/></svg>
+              </button>
+              <button id="skip-seal-btn" class="link-btn" type="button">先去看看星树</button>
+            </div>
+            <p class="edition-note"><span>VOL. 12</span><i></i><span>一封会发光的冬夜来信</span></p>
+          </div>
+
+          <div class="envelope-stage">
+            <div class="envelope-halo" aria-hidden="true"></div>
+            <div class="envelope-orbit envelope-orbit--one" aria-hidden="true"></div>
+            <div class="envelope-orbit envelope-orbit--two" aria-hidden="true"></div>
+            <button id="envelope-btn" class="envelope" type="button" aria-label="拆开火漆信封，阅读冬夜来信">
+              <span class="env-shadow" aria-hidden="true"></span>
+              <span class="env-back" aria-hidden="true"></span>
+              <span class="env-letter" aria-hidden="true">
+                <span class="env-letter-inner">
+                  <span class="env-letter-kicker">DEAR YOU</span>
+                  <span class="env-letter-title">冬夜星信</span>
+                  <span class="env-letter-rule"></span>
+                  <span class="env-letter-line"></span>
+                  <span class="env-letter-line env-letter-line--short"></span>
+                  <span class="env-letter-star">✦</span>
+                </span>
+              </span>
+              <span class="env-front" aria-hidden="true">
+                <span class="env-fold env-fold--left"></span>
+                <span class="env-fold env-fold--right"></span>
+                <span class="env-address">TO · 想一起看雪的你</span>
+                <span class="env-postmark">
+                  <svg viewBox="0 0 84 84" fill="none">
+                    <circle cx="42" cy="42" r="30" stroke="currentColor" stroke-width="1.2"/>
+                    <circle cx="42" cy="42" r="24" stroke="currentColor" stroke-width=".7" stroke-dasharray="2 3"/>
+                    <path d="M42 23l4.2 13.2L60 42l-13.8 5.8L42 61l-4.2-13.2L24 42l13.8-5.8z" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M18 42h48M42 18v48" stroke="currentColor" stroke-width=".6" stroke-opacity=".55"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="env-flap" aria-hidden="true"></span>
+              <span class="env-seal" aria-hidden="true">
+                <span class="env-seal-wax">
+                  <svg viewBox="0 0 84 84" fill="none">
+                    <circle cx="42" cy="42" r="27" stroke="currentColor" stroke-opacity=".45"/>
+                    <path d="M42 22l5.4 13.1L62 37l-11.6 8 1.9 14.4L42 52.2 31.7 59.4 33.6 45 22 37l14.6-1.9z" fill="currentColor" fill-opacity=".9"/>
+                    <circle cx="42" cy="42" r="4.2" fill="#fff6e7" fill-opacity=".88"/>
+                  </svg>
+                </span>
+              </span>
+            </button>
+            <p class="envelope-hint"><span class="hint-pulse"></span>轻触火漆 <span class="dot">·</span> 让故事开始</p>
+          </div>
+        </section>
+
+        <section id="card-scene" class="scene card-scene" aria-labelledby="card-aside-title" hidden>
+          <div class="card-aside">
+            <p class="eyebrow"><span class="eyebrow-line"></span>A LETTER FROM THE WINTER</p>
+            <h2 id="card-aside-title">一封只写给<br><em id="card-aside-name">你的信</em></h2>
+            <p class="lede">纸页之间藏着雪夜与星光。翻开它，读完这封短短的祝福，再让文字变成一棵发光的树。</p>
+            <div class="card-aside-actions">
+              <button id="back-seal-btn" class="link-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5 5l-5-5 5-5"/></svg>
+                重新封装
+              </button>
+            </div>
+          </div>
+
+          <div class="book-area">
+            <div class="book-perspective">
+              <div class="book" id="book" data-open="false">
+                <div class="book-shadow" aria-hidden="true"></div>
+                <div class="book-inside">
+                  <article class="paper-page page-left">
+                    <div class="page-topline"><span id="letter-to">致 想一起看雪的你</span><span aria-hidden="true">✦</span></div>
+                    <h3 id="letter-title">愿你的冬天，总有微光</h3>
+                    <p id="letter-message" class="letter-message" tabindex="0"></p>
+                    <div class="letter-signature">
+                      <span id="letter-sign">一个惦记你的人</span>
+                      <time id="letter-date">2026 · 圣诞夜</time>
+                    </div>
+                    <span class="page-flourish" aria-hidden="true">❦</span>
+                  </article>
+                  <aside class="paper-page page-right" aria-hidden="true">
+                    <div class="page-art">
+                      <svg viewBox="0 0 260 300" fill="none">
+                        <circle cx="130" cy="128" r="92" stroke="currentColor" stroke-opacity=".28"/>
+                        <circle cx="130" cy="128" r="76" stroke="currentColor" stroke-opacity=".16" stroke-dasharray="2 5"/>
+                        <path d="M130 36l13.2 58.8L202 108l-58.8 13.2L130 180l-13.2-58.8L58 108l58.8-13.2z" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M130 72l7.2 32.8L170 112l-32.8 7.2L130 152l-7.2-32.8L90 112l32.8-7.2z" fill="currentColor" fill-opacity=".72"/>
+                        <path d="M56 254c35-32 61-34 74-34s39 2 74 34" stroke="currentColor" stroke-width="1.3"/>
+                        <path d="M78 206l13 24 13-24m10 24l16-27 16 27m11-20l10 20 10-20" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
+                        <circle cx="64" cy="64" r="2" fill="currentColor"/><circle cx="214" cy="76" r="1.6" fill="currentColor"/><circle cx="200" cy="184" r="2" fill="currentColor"/><circle cx="70" cy="174" r="1.4" fill="currentColor"/>
+                      </svg>
+                    </div>
+                    <p class="page-quote">“愿所有奔赴，<br>都朝着有光的地方。”</p>
+                    <span class="page-number">NO. 12 <span>·</span> 25</span>
+                  </aside>
+                </div>
+
+                <div class="book-cover" id="book-cover" data-cover="frost">
+                  <div class="cover-face">
+                    <div class="cover-art cover-art--frost" data-cover-art="frost">
+                      <svg viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="frost-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081a2b"/><stop offset=".55" stop-color="#18445e"/><stop offset="1" stop-color="#7caebd"/></linearGradient>
+                          <radialGradient id="frost-moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7e3"/><stop offset=".72" stop-color="#f6dfb6"/><stop offset="1" stop-color="#e9c995"/></radialGradient>
+                          <linearGradient id="frost-t0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#91c3cf"/><stop offset="1" stop-color="#386f82"/></linearGradient>
+                          <linearGradient id="frost-t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d788a"/><stop offset="1" stop-color="#173d55"/></linearGradient>
+                          <linearGradient id="frost-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214c62"/><stop offset="1" stop-color="#0c2639"/></linearGradient>
+                          <filter id="frost-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#020b15" flood-opacity=".5"/></filter>
+                        </defs>
+                        <rect width="420" height="560" fill="url(#frost-bg)"/>
+                        <circle cx="302" cy="128" r="94" fill="#e7d6ae" opacity=".17"/>
+                        <circle cx="302" cy="128" r="55" fill="url(#frost-moon)"/>
+                        <g fill="#f7f0dc" opacity=".8">
+                          <circle cx="70" cy="76" r="1.5"/><circle cx="116" cy="118" r="1"/><circle cx="158" cy="54" r="1.8"/><circle cx="218" cy="88" r="1.2"/><circle cx="372" cy="70" r="1.6"/><circle cx="46" cy="176" r="1.1"/><circle cx="250" cy="35" r="1"/><circle cx="353" cy="180" r="1.3"/>
+                        </g>
+                        <path d="M0 310C68 260 130 265 188 298c58 33 120 16 232-34v140H0z" fill="#4d8195" filter="url(#frost-shadow)" opacity=".8"/>
+                        <path d="M0 365c93-63 174-53 234-12 62 42 121 34 186-8v86H0z" fill="url(#frost-t0)" filter="url(#frost-shadow)"/>
+                        <g filter="url(#frost-shadow)">
+                          <path d="M0 430c88-74 170-70 232-23 62 47 130 37 188-11v164H0z" fill="url(#frost-t1)"/>
+                        </g>
+                        <g filter="url(#frost-shadow)">
+                          <path d="M0 474c101-67 180-48 238-9 55 37 113 33 182-8v103H0z" fill="url(#frost-t2)"/>
+                        </g>
+                        <g fill="#0d2d40" filter="url(#frost-shadow)">
+                          <path d="M74 454l28-92 28 92h-15l17 43H72l17-43z"/><path d="M127 469l20-68 20 68h-11l12 31h-42l12-31z"/>
+                          <path d="M290 464l23-76 23 76h-12l14 36h-50l14-36z"/><path d="M342 478l15-49 15 49h-8l9 24h-32l9-24z"/>
+                        </g>
+                        <path d="M0 512c112-37 211-22 270 5 51 23 99 19 150 1v42H0z" fill="#071a29" filter="url(#frost-shadow)"/>
+                        <g fill="#f7ecd0" opacity=".9"><circle cx="92" cy="402" r="2"/><circle cx="165" cy="384" r="1.4"/><circle cx="245" cy="436" r="2"/><circle cx="328" cy="390" r="1.6"/><circle cx="62" cy="486" r="1.4"/><circle cx="370" cy="466" r="1.8"/></g>
+                      </svg>
+                    </div>
+                    <div class="cover-art cover-art--bells" data-cover-art="bells">
+                      <svg viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="bells-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe3cc"/><stop offset=".58" stop-color="#ddc59d"/><stop offset="1" stop-color="#b88f62"/></linearGradient>
+                          <linearGradient id="bells-arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21473f"/><stop offset="1" stop-color="#0e2c2b"/></linearGradient>
+                          <linearGradient id="bells-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8dfa0"/><stop offset=".5" stop-color="#d4a658"/><stop offset="1" stop-color="#9d6c2e"/></linearGradient>
+                          <filter id="bells-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#4b2e14" flood-opacity=".34"/></filter>
+                        </defs>
+                        <rect width="420" height="560" fill="url(#bells-bg)"/>
+                        <circle cx="198" cy="226" r="178" fill="url(#bells-arch)" filter="url(#bells-shadow)"/>
+                        <circle cx="198" cy="226" r="155" fill="none" stroke="#f1d7a6" stroke-opacity=".55"/>
+                        <circle cx="198" cy="226" r="142" fill="none" stroke="#f1d7a6" stroke-opacity=".25" stroke-dasharray="2 7"/>
+                        <circle cx="268" cy="156" r="42" fill="#f7edda" opacity=".9"/>
+                        <g fill="#fff6df" opacity=".8"><circle cx="72" cy="92" r="1.6"/><circle cx="114" cy="52" r="1.1"/><circle cx="338" cy="96" r="1.5"/><circle cx="316" cy="290" r="1.3"/><circle cx="78" cy="250" r="1.2"/></g>
+                        <path d="M80 312c37-42 72-57 118-57s82 15 118 57v120H80z" fill="#153c36"/>
+                        <g fill="none" stroke="#b28a4e" stroke-width="1.4" stroke-linecap="round">
+                          <path d="M62 64c63 21 88 71 97 109"/><path d="M356 72c-58 20-80 53-80 77"/>
+                          <path d="M111 174c29 12 48 36 54 65m-10-75c12-12 26-22 41-28"/>
+                        </g>
+                        <g filter="url(#bells-shadow)">
+                          <path d="M142 214c0-31 15-44 38-44s38 13 38 44l8 24c3 10 0 17-10 17h-72c-10 0-13-7-10-17z" fill="url(#bells-gold)"/>
+                          <path d="M204 161c0-19 9-27 23-27s23 8 23 27l5 16c2 7 0 11-7 11h-42c-7 0-9-4-7-11z" fill="url(#bells-gold)"/>
+                          <circle cx="180" cy="270" r="8" fill="#b7833f"/><circle cx="227" cy="202" r="5.5" fill="#b7833f"/>
+                          <circle cx="180" cy="201" r="4" fill="#8e642d"/><circle cx="227" cy="154" r="3" fill="#8e642d"/>
+                        </g>
+                        <g fill="#9c3e39">
+                          <ellipse cx="104" cy="128" rx="13" ry="6" transform="rotate(35 104 128)"/><ellipse cx="90" cy="151" rx="13" ry="6" transform="rotate(-28 90 151)"/>
+                          <ellipse cx="343" cy="122" rx="13" ry="6" transform="rotate(-36 343 122)"/><ellipse cx="359" cy="146" rx="13" ry="6" transform="rotate(32 359 146)"/>
+                        </g>
+                        <g fill="#7e292d"><circle cx="110" cy="145" r="5"/><circle cx="95" cy="143" r="4"/><circle cx="335" cy="147" r="5"/><circle cx="351" cy="137" r="4"/></g>
+                        <path d="M0 415c75-56 144-53 198-21 57 34 127 30 222-29v195H0z" fill="#b78655" filter="url(#bells-shadow)"/>
+                        <path d="M0 456c94-55 156-37 211-5 58 34 124 27 209-17v126H0z" fill="#8b5c37" filter="url(#bells-shadow)"/>
+                        <path d="M0 505c111-46 200-25 258 5 51 26 103 23 162 2v48H0z" fill="#5a3727"/>
+                        <g fill="#f6dca8" opacity=".85"><circle cx="74" cy="430" r="2"/><circle cx="156" cy="414" r="1.5"/><circle cx="250" cy="456" r="2"/><circle cx="358" cy="410" r="1.5"/></g>
+                      </svg>
+                    </div>
+                    <div class="cover-art cover-art--hearth" data-cover-art="hearth">
+                      <svg viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="hearth-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35121d"/><stop offset=".54" stop-color="#712d36"/><stop offset="1" stop-color="#bd725a"/></linearGradient>
+                          <radialGradient id="hearth-light" cx=".5" cy=".44" r=".62"><stop offset="0" stop-color="#ffe8b5"/><stop offset=".38" stop-color="#e7a35e"/><stop offset="1" stop-color="#7e3436"/></radialGradient>
+                          <linearGradient id="hearth-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe5aa"/><stop offset=".5" stop-color="#e1b26a"/><stop offset="1" stop-color="#ad6e3d"/></linearGradient>
+                          <filter id="hearth-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#19060b" flood-opacity=".55"/></filter>
+                        </defs>
+                        <rect width="420" height="560" fill="url(#hearth-bg)"/>
+                        <circle cx="208" cy="240" r="172" fill="#491721" opacity=".8"/>
+                        <circle cx="208" cy="240" r="147" fill="url(#hearth-light)" filter="url(#hearth-shadow)"/>
+                        <circle cx="208" cy="240" r="164" fill="none" stroke="#f2c98d" stroke-opacity=".5" stroke-width="1.5"/>
+                        <circle cx="208" cy="240" r="153" fill="none" stroke="#f2c98d" stroke-opacity=".28" stroke-dasharray="3 7"/>
+                        <circle cx="268" cy="144" r="34" fill="#fff0ce" opacity=".95"/>
+                        <g fill="#fff1d1" opacity=".85"><circle cx="132" cy="104" r="1.7"/><circle cx="172" cy="75" r="1.2"/><circle cx="302" cy="84" r="1.5"/><circle cx="108" cy="171" r="1.2"/><circle cx="318" cy="200" r="1.9"/></g>
+                        <path d="M80 330c34-76 74-108 128-108s94 32 128 108v80H80z" fill="#7e352f" filter="url(#hearth-shadow)"/>
+                        <g filter="url(#hearth-shadow)">
+                          <path d="M80 394c46-58 92-72 128-72s82 14 128 72v62H80z" fill="#9a4938"/>
+                          <path d="M70 438c40-32 82-41 138-41s98 9 138 41v66H70z" fill="#6b2c2c"/>
+                        </g>
+                        <g transform="translate(122 322)" filter="url(#hearth-shadow)">
+                          <rect x="0" y="52" width="28" height="80" rx="3" fill="url(#hearth-gold)"/>
+                          <path d="M14 0c21 25 17 37 8 48-5-8-12-13-18-7C-5 30 1 17 14 0z" fill="#fff0bd"/>
+                          <path d="M14 22c9 12 6 19 2 24-2-4-5-6-8-4-3-7 0-13 6-20z" fill="#ffd27a"/>
+                          <rect x="-5" y="128" width="38" height="8" rx="3" fill="#d5a15e"/>
+                        </g>
+                        <g transform="translate(270 346)" filter="url(#hearth-shadow)">
+                          <rect x="0" y="40" width="24" height="66" rx="3" fill="url(#hearth-gold)"/>
+                          <path d="M12 0c16 19 13 28 6 36-4-6-9-10-14-5C-3 23 2 13 12 0z" fill="#fff0bd"/>
+                          <path d="M12 17c7 9 5 14 1 18-2-3-4-5-6-3-2-5 0-10 5-15z" fill="#ffd27a"/>
+                          <rect x="-4" y="102" width="32" height="7" rx="3" fill="#d5a15e"/>
+                        </g>
+                        <path d="M0 488c83-48 146-36 200-6 59 32 131 27 220-32v110H0z" fill="#3c1520" filter="url(#hearth-shadow)"/>
+                        <g fill="#f8d18f" opacity=".9"><circle cx="74" cy="446" r="2"/><circle cx="350" cy="430" r="1.6"/><circle cx="252" cy="464" r="1.8"/><circle cx="140" cy="420" r="1.1"/></g>
+                      </svg>
+                    </div>
+                    <div class="cover-art cover-art--galaxy" data-cover-art="galaxy">
+                      <svg viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="galaxy-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121232"/><stop offset=".5" stop-color="#39326b"/><stop offset=".82" stop-color="#8a6095"/><stop offset="1" stop-color="#d39b9c"/></linearGradient>
+                          <radialGradient id="galaxy-orb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3db"/><stop offset=".68" stop-color="#f5d7ae"/><stop offset="1" stop-color="#d9a484"/></radialGradient>
+                          <linearGradient id="galaxy-h0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c28dae"/><stop offset="1" stop-color="#6f5795"/></linearGradient>
+                          <linearGradient id="galaxy-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69538d"/><stop offset="1" stop-color="#2c2853"/></linearGradient>
+                          <linearGradient id="galaxy-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352d59"/><stop offset="1" stop-color="#14152f"/></linearGradient>
+                          <filter id="galaxy-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#080718" flood-opacity=".55"/></filter>
+                        </defs>
+                        <rect width="420" height="560" fill="url(#galaxy-bg)"/>
+                        <g fill="#f9ebd8" opacity=".85"><circle cx="60" cy="82" r="1.5"/><circle cx="128" cy="58" r="1.1"/><circle cx="188" cy="112" r="1.8"/><circle cx="276" cy="56" r="1.3"/><circle cx="352" cy="108" r="1.7"/><circle cx="323" cy="180" r="1"/><circle cx="54" cy="186" r="1.3"/><circle cx="100" cy="242" r="1.6"/><circle cx="370" cy="242" r="1.2"/><circle cx="222" cy="208" r="1.2"/><circle cx="154" cy="32" r="1"/></g>
+                        <circle cx="294" cy="128" r="106" fill="#f1c7ae" opacity=".11"/>
+                        <circle cx="294" cy="128" r="61" fill="url(#galaxy-orb)" filter="url(#galaxy-shadow)"/>
+                        <path d="M368 62l-13 30 13 5-17 28" stroke="#fff1dc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+                        <path d="M34 244c73-99 144-111 206-63 48 38 93 41 148-4 0 0-47 78-142 66-77-10-123-45-212 1z" fill="url(#galaxy-h0)" opacity=".65" filter="url(#galaxy-shadow)"/>
+                        <path d="M0 360c60-72 128-88 195-51 68 37 144 29 225-44v160H0z" fill="#6b568b" filter="url(#galaxy-shadow)" opacity=".9"/>
+                        <path d="M0 402c71-56 141-58 204-22 64 37 135 34 216-28v128H0z" fill="url(#galaxy-h1)" filter="url(#galaxy-shadow)"/>
+                        <path d="M0 448c91-55 168-38 229-3 53 30 114 28 191-13v128H0z" fill="url(#galaxy-h2)" filter="url(#galaxy-shadow)"/>
+                        <g fill="#dca678" filter="url(#galaxy-shadow)">
+                          <path d="M78 432l25-80 25 80h-13l15 38H76l15-38z"/><path d="M315 442l19-61 19 61h-10l12 30h-42l12-30z"/>
+                        </g>
+                        <path d="M0 502c94-40 175-24 242 5 57 25 113 19 178-5v58H0z" fill="#111226"/>
+                        <g fill="#f6dfc1" opacity=".85"><circle cx="92" cy="400" r="2"/><circle cx="164" cy="380" r="1.4"/><circle cx="250" cy="430" r="1.8"/><circle cx="344" cy="404" r="1.4"/><circle cx="50" cy="470" r="1.4"/></g>
+                      </svg>
+                    </div>
+                    <span class="cover-paper-edge" aria-hidden="true"></span>
+                    <span class="cover-grain" aria-hidden="true"></span>
+                    <div class="cover-copy">
+                      <span class="cover-kicker">A LETTER FOR</span>
+                      <span class="cover-recipient" id="cover-recipient">想一起看雪的你</span>
+                      <span class="cover-title" id="cover-title">冬夜星信</span>
+                      <span class="cover-foot"><i></i><span>轻触翻开</span><i></i></span>
+                    </div>
+                  </div>
+                </div>
+                <button id="card-cover-hit" class="card-cover-hit" type="button" aria-label="轻触打开纸雕贺卡"></button>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="card-primary-btn" class="btn btn-gold btn-lg" type="button">
+                <span>展开信笺</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5l5 5-5 5"/></svg>
+              </button>
+              <button id="card-close-btn" class="link-btn" type="button" hidden>合上贺卡</button>
+              <p id="card-step-hint" class="step-hint">第 2 封 <span class="dot">·</span> 轻触封面，或按回车打开</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="tree-ui" class="tree-ui" aria-labelledby="tree-letter-title" hidden>
+          <div class="letter-overlay" id="letter-overlay">
+            <p class="eyebrow"><span class="eyebrow-line"></span>A WISH UNDER THE STARS</p>
+            <p class="tree-to" id="tree-letter-to">给 想一起看雪的你</p>
+            <h1 class="tree-letter-title" id="tree-letter-title" tabindex="-1">愿你的冬天，总有微光</h1>
+            <p class="tree-letter-message" id="tree-letter-message"></p>
+            <div class="tree-letter-sign">
+              <span class="signature-line" id="tree-letter-sign">一个惦记你的人</span>
+              <time id="tree-letter-date">2026 · 圣诞夜</time>
+            </div>
+          </div>
+          <p class="tree-hint" id="tree-hint"><span class="mouse-icon" aria-hidden="true"></span>拖动旋转 <span class="dot">·</span> 滚轮缩放 <span class="dot">·</span> 双击复位</p>
+          <p class="renderer-note" id="renderer-note" hidden></p>
+        </section>
+      </main>
+
+      <footer class="dock tree-only" aria-label="星树编辑与保存">
+        <div class="dock-meta">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="dock-caption">霜蓝极夜 · 落雪</span>
+        </div>
+        <div class="dock-actions">
+          <button id="edit-btn" class="btn btn-glass" type="button" aria-expanded="false" aria-controls="editor-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1 10.4-10.4a2.2 2.2 0 00-3.1-3.1L5.1 15.9 4 20z"/><path d="M13.8 7l3.1 3.1"/></svg>
+            <span class="btn-label" id="edit-btn-label">编辑来信</span>
+          </button>
+          <button id="save-btn" class="btn btn-gold" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span class="btn-label">保存与赠送</span>
+          </button>
+        </div>
+      </footer>
+
+      <aside class="editor-panel" id="editor-panel" role="dialog" aria-modal="false" aria-labelledby="editor-title" aria-hidden="true" inert>
+        <div class="editor-head">
+          <div>
+            <p class="eyebrow">THE LITTLE ATELIER</p>
+            <h2 id="editor-title">定制这封来信</h2>
+          </div>
+          <button id="editor-close-btn" class="icon-btn" type="button" aria-label="关闭编辑器">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="editor-tabs" role="tablist" aria-label="编辑分类">
+          <button class="editor-tab" id="tab-letter" type="button" role="tab" aria-selected="true" aria-controls="panel-letter" data-tab="letter">信件</button>
+          <button class="editor-tab" id="tab-tree" type="button" role="tab" aria-selected="false" aria-controls="panel-tree" data-tab="tree" tabindex="-1">星树</button>
+          <button class="editor-tab" id="tab-scene" type="button" role="tab" aria-selected="false" aria-controls="panel-scene" data-tab="scene" tabindex="-1">场景</button>
+          <button class="editor-tab" id="tab-photos" type="button" role="tab" aria-selected="false" aria-controls="panel-photos" data-tab="photos" tabindex="-1">照片</button>
+        </div>
+
+        <div class="editor-body">
+          <section class="tab-panel" id="panel-letter" role="tabpanel" aria-labelledby="tab-letter">
+            <fieldset class="field-group">
+              <legend>纸雕封面</legend>
+              <div class="cover-choices">
+                <button class="cover-choice" type="button" data-cover-choice="frost" aria-pressed="true"><span class="cover-swatch cover-swatch--frost"></span><span>霜林</span></button>
+                <button class="cover-choice" type="button" data-cover-choice="bells" aria-pressed="false"><span class="cover-swatch cover-swatch--bells"></span><span>金铃</span></button>
+                <button class="cover-choice" type="button" data-cover-choice="hearth" aria-pressed="false"><span class="cover-swatch cover-swatch--hearth"></span><span>炉畔</span></button>
+                <button class="cover-choice" type="button" data-cover-choice="galaxy" aria-pressed="false"><span class="cover-swatch cover-swatch--galaxy"></span><span>银河</span></button>
+              </div>
+            </fieldset>
+            <label class="field">
+              <span class="field-label">收件人 <small>致……</small></span>
+              <input type="text" data-config="letter.recipient" maxlength="22" autocomplete="off" spellcheck="false" placeholder="想一起看雪的你">
+            </label>
+            <label class="field">
+              <span class="field-label">标题</span>
+              <input type="text" data-config="letter.title" maxlength="30" autocomplete="off" placeholder="愿你的冬天，总有微光">
+            </label>
+            <label class="field">
+              <span class="field-label">想说的话 <small><span id="message-count">0</span> / 300</small></span>
+              <textarea data-config="letter.message" maxlength="300" rows="5" placeholder="写下一句冬日祝福……"></textarea>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">落款</span>
+                <input type="text" data-config="letter.signature" maxlength="22" autocomplete="off" placeholder="一个惦记你的人">
+              </label>
+              <label class="field">
+                <span class="field-label">日期</span>
+                <input type="text" data-config="letter.date" maxlength="24" autocomplete="off" placeholder="2026 · 圣诞夜">
+              </label>
+            </div>
+            <p class="field-help">贺卡与星树上的文字会同步更新。换行也会保留。</p>
+          </section>
+
+          <section class="tab-panel" id="panel-tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
+            <fieldset class="field-group">
+              <legend>星树配色</legend>
+              <div class="preset-grid">
+                <button class="preset-card preset-card--frost" type="button" data-preset="frost" aria-pressed="true"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>霜蓝极夜</strong><small>银蓝树尘 · 香槟星灯</small></span></button>
+                <button class="preset-card preset-card--emerald" type="button" data-preset="emerald" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>松绿香槟</strong><small>深松绿树体 · 暖金灯带</small></span></button>
+                <button class="preset-card preset-card--berry" type="button" data-preset="berry" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>莓紫极光</strong><small>莓粉星尘 · 紫蓝夜幕</small></span></button>
+              </div>
+            </fieldset>
+            <label class="field field--range">
+              <span class="field-label">星树大小 <output data-output="tree.scale" for="in-tree-scale">104%</output></span>
+              <input id="in-tree-scale" type="range" data-config="tree.scale" data-unit="%" min="85" max="122" step="1">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">星尘亮度 <output data-output="tree.brightness" for="in-tree-brightness">100%</output></span>
+              <input id="in-tree-brightness" type="range" data-config="tree.brightness" data-unit="%" min="60" max="150" step="1">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">灯球数量 <output data-output="tree.lightCount" for="in-tree-lightCount">48 颗</output></span>
+              <input id="in-tree-lightCount" type="range" data-config="tree.lightCount" data-unit=" 颗" min="24" max="72" step="4">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">柔光晕染 <output data-output="tree.glow" for="in-tree-glow">62</output></span>
+              <input id="in-tree-glow" type="range" data-config="tree.glow" min="0" max="100" step="1">
+            </label>
+            <div class="toggle-grid">
+              <label class="switch-field"><span><strong>螺旋灯带</strong><small>让光沿枝桠流动</small></span><input type="checkbox" data-config="tree.ribbon"><i aria-hidden="true"></i></label>
+              <label class="switch-field"><span><strong>自动旋转</strong><small>缓慢绕树欣赏</small></span><input type="checkbox" data-config="scene.autoRotate"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="field-row">
+              <label class="field field--color">
+                <span class="field-label">灯带与星光</span>
+                <span class="color-control"><input type="color" data-config="tree.accent" aria-label="灯带与星光的颜色"><span data-color-label="tree.accent">#F3CF8B</span></span>
+              </label>
+              <fieldset class="field-group field-group--compact">
+                <legend>树顶装饰</legend>
+                <div class="segmented" role="group" aria-label="树顶装饰">
+                  <button type="button" data-set="tree.topper" data-value="star" aria-pressed="true">星星</button>
+                  <button type="button" data-set="tree.topper" data-value="heart" aria-pressed="false">爱心</button>
+                  <button type="button" data-set="tree.topper" data-value="none" aria-pressed="false">留空</button>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-scene" role="tabpanel" aria-labelledby="tab-scene" hidden>
+            <fieldset class="field-group">
+              <legend>天空底色</legend>
+              <div class="scene-choices">
+                <button class="scene-choice scene-choice--night" type="button" data-set="scene.background" data-value="night" aria-pressed="true"><i></i><span>极夜蓝</span></button>
+                <button class="scene-choice scene-choice--aurora" type="button" data-set="scene.background" data-value="aurora" aria-pressed="false"><i></i><span>极光</span></button>
+                <button class="scene-choice scene-choice--dusk" type="button" data-set="scene.background" data-value="dusk" aria-pressed="false"><i></i><span>暮色紫</span></button>
+              </div>
+            </fieldset>
+            <fieldset class="field-group">
+              <legend>天气</legend>
+              <div class="segmented segmented--wide" role="group" aria-label="天气">
+                <button type="button" data-set="scene.weather" data-value="snow" aria-pressed="true">落雪</button>
+                <button type="button" data-set="scene.weather" data-value="motes" aria-pressed="false">光尘</button>
+                <button type="button" data-set="scene.weather" data-value="none" aria-pressed="false">无</button>
+              </div>
+            </fieldset>
+            <label class="field field--range">
+              <span class="field-label">天气浓度 <output data-output="scene.intensity" for="in-scene-intensity">100%</output></span>
+              <input id="in-scene-intensity" type="range" data-config="scene.intensity" data-unit="%" min="0" max="160" step="5">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">风向 <output data-output="scene.wind" for="in-scene-wind">0</output></span>
+              <input id="in-scene-wind" type="range" data-config="scene.wind" min="-100" max="100" step="5">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">飘落速度 <output data-output="scene.speed" for="in-scene-speed">100%</output></span>
+              <input id="in-scene-speed" type="range" data-config="scene.speed" data-unit="%" min="50" max="180" step="5">
+            </label>
+            <label class="field field--range">
+              <span class="field-label">薄雾浓度 <output data-output="scene.haze" for="in-scene-haze">55</output></span>
+              <input id="in-scene-haze" type="range" data-config="scene.haze" min="0" max="100" step="1">
+            </label>
+            <fieldset class="field-group music-group">
+              <legend>画质</legend>
+              <div class="segmented segmented--wide" role="group" aria-label="星树画质">
+                <button type="button" data-set="scene.quality" data-value="auto" aria-pressed="true">自动</button>
+                <button type="button" data-set="scene.quality" data-value="smooth" aria-pressed="false">流畅</button>
+                <button type="button" data-set="scene.quality" data-value="cinematic" aria-pressed="false">精致</button>
+              </div>
+            </fieldset>
+            <fieldset class="field-group music-group">
+              <legend>原创八音盒 <small>实时代码合成</small></legend>
+              <div class="segmented segmented--wide" role="group" aria-label="原创八音盒曲目">
+                <button type="button" data-music-choice="first-snow" aria-pressed="true">初雪</button>
+                <button type="button" data-music-choice="starlight" aria-pressed="false">星河</button>
+                <button type="button" data-music-choice="mute" aria-pressed="false">静音</button>
+              </div>
+              <label class="field field--range music-volume">
+                <span class="field-label">八音盒音量 <output data-output="audio.volume" for="in-audio-volume">55%</output></span>
+                <input id="in-audio-volume" type="range" data-config="audio.volume" data-unit="%" min="0" max="100" step="1">
+              </label>
+              <p class="field-help">「初雪」是 D 大调摇篮曲，「星河」是三拍子小夜曲。两首均为原创、纯代码合成，可在星树右上角随时一键静音。</p>
+            </fieldset>
+            <p class="field-help">在星树画面里拖拽可旋转视角，滚轮或双指缩放；双击画面即可复位。</p>
+          </section>
+
+          <section class="tab-panel" id="panel-photos" role="tabpanel" aria-labelledby="tab-photos" hidden>
+            <div class="photo-add-row">
+              <button id="add-photo-btn" class="btn btn-glass" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                添加照片
+              </button>
+              <span class="photo-counter" id="photo-count">0 / 6</span>
+              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="选择要添加的照片">
+            </div>
+            <p class="field-help">最多六张。照片只在本机缩放、压缩并嵌入贺卡，不会上传。点击星树上的照片可以放大。</p>
+            <p class="field-error" id="photo-error" role="alert"></p>
+            <div class="photo-list" id="photo-list"></div>
+            <div class="photo-empty" id="photo-empty">
+              <span aria-hidden="true">✦</span>
+              <p>挂上几张你们的照片，<br>让星树替你们记住这个冬天。</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="editor-foot">
+          <button id="reset-btn" class="link-btn" type="button">恢复默认</button>
+          <span class="save-state" id="save-state" role="status">修改会自动保存在此浏览器</span>
+        </div>
+      </aside>
+
+      <dialog class="modal save-dialog" id="save-dialog" aria-labelledby="save-title">
+        <div class="modal-card">
+          <button class="modal-x" type="button" data-close-dialog aria-label="关闭保存与赠送窗口">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <p class="eyebrow"><span class="eyebrow-line"></span>SEAL &amp; SEND</p>
+          <h2 id="save-title">把这份心意，<br>送给想一起过冬的人。</h2>
+          <p class="modal-lede">所有文件都在你的浏览器里生成，不上传文字与照片。选一种方式，把今晚的星光寄出去。</p>
+          <div class="export-grid">
+            <button class="export-card export-card--wide" type="button" data-export="gift-html">
+              <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM3 7.5l9 6 9-6M12 3v4.5"/></svg></span>
+              <span class="export-copy"><strong>赠送版网页 <em>推荐</em></strong><small>一个可以离线打开的文件。对方从拆开火漆信封开始，读完贺卡，再点亮你亲手装饰的星树。</small></span>
+              <span class="export-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="export-card" type="button" data-export="editable-html">
+              <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l4.2-1 10.4-10.4a2.2 2.2 0 00-3.1-3.1L5.1 15.9 4 20z"/><path d="M13.8 7l3.1 3.1"/></svg></span>
+              <span class="export-copy"><strong>可编辑版网页</strong><small>保留全部当前设置与照片，方便换一台设备继续修改、再次导出。</small></span>
+              <span class="export-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="export-card" type="button" data-export="png">
+              <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M5 17l5-5 3.5 3.5 2.5-2.5 3 4"/></svg></span>
+              <span class="export-copy"><strong>星树贺卡海报</strong><small>1800 × 2400 高清 PNG，画面、祝福与落款已排好版，可直接发相册或动态。</small></span>
+              <span class="export-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="export-card" type="button" data-export="json">
+              <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H6v16h2m8-16h2v16h-2M10 9l-2 3 2 3m4-6l2 3-2 3"/></svg></span>
+              <span class="export-copy"><strong>样式配置 JSON</strong><small>保存文字、主题与参数；之后可在任何一份编辑器中重新导入。</small></span>
+              <span class="export-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="modal-foot">
+            <button class="link-btn" id="import-json-btn" type="button">导入配置 JSON</button>
+            <input id="import-json-input" type="file" accept="application/json,.json" hidden aria-label="选择要导入的配置 JSON">
+            <span class="export-status" id="export-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="modal photo-dialog" id="photo-dialog" aria-labelledby="lightbox-caption">
+        <div class="modal-card photo-modal-card">
+          <button class="modal-x" type="button" data-close-dialog aria-label="关闭照片">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <figure>
+            <img id="lightbox-img" alt="">
+            <figcaption id="lightbox-caption"></figcaption>
+          </figure>
+        </div>
+      </dialog>
+
+      <button id="clean-restore" class="clean-restore" type="button" aria-label="显示界面" tabindex="-1" hidden></button>
+      <canvas id="transition-canvas" class="transition-canvas" aria-hidden="true"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <template id="photo-pin-template">
+        <button class="photo-pin" type="button">
+          <span class="photo-pin-string" aria-hidden="true"></span>
+          <span class="photo-pin-frame"><img alt=""></span>
+          <span class="photo-pin-caption"></span>
+        </button>
+      </template>
+      <template id="photo-item-template">
+        <div class="photo-item">
+          <span class="photo-thumb"><img alt=""></span>
+          <div class="photo-item-main">
+            <label class="photo-caption-field"><span>小字</span><input type="text" maxlength="20" placeholder="给这张照片写一句话"></label>
+            <div class="photo-item-actions">
+              <button type="button" class="mini-btn" data-photo-action="up" aria-label="照片上移">↑</button>
+              <button type="button" class="mini-btn" data-photo-action="down" aria-label="照片下移">↓</button>
+              <button type="button" class="mini-btn mini-btn--danger" data-photo-action="remove" aria-label="移除照片">移除</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </template>
+
+  <script id="geometry-worker-inline" type="text/plain">/*__WORKER__*/</script>
+  <script id="app-runtime">/*__RUNTIME__*/</script>
+</body>
+</html>

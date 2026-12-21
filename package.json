@@ -1,0 +1,12 @@
+{
+  "name": "winter-star-letter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "冬夜星信 — 纯 HTML / CSS / JS 粒子圣诞树与可定制冬日贺卡",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
