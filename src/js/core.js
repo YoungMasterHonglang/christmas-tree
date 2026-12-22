@@ -6,9 +6,10 @@
   "use strict";
 
   var COVER_IDS = ["frost", "bells", "hearth", "galaxy"];
-  var PRESET_IDS = ["frost", "emerald", "berry"];
+  var PRESET_IDS = ["frost", "emerald", "berry", "galaxy", "rose"];
   var WEATHER_IDS = ["snow", "motes", "none"];
-  var BACKGROUND_IDS = ["night", "aurora", "dusk"];
+  var BACKGROUND_IDS = ["night", "aurora", "dusk", "nebula", "roseNight"];
+  var EFFECT_IDS = ["classic", "vortex", "crystal"];
   var QUALITY_IDS = ["auto", "smooth", "cinematic"];
   var AUDIO_TRACK_IDS = ["first-snow", "starlight"];
   var TOPPER_IDS = ["star", "heart", "none"];
@@ -35,25 +36,27 @@
       cover: "frost"
     },
     scene: {
-      preset: "frost",
-      weather: "snow",
-      background: "night",
-      intensity: 100,
+      preset: "galaxy",
+      effect: "vortex",
+      codePoem: false,
+      weather: "motes",
+      background: "nebula",
+      intensity: 70,
       wind: 0,
       speed: 100,
-      haze: 55,
+      haze: 60,
       autoRotate: true,
       quality: "auto"
     },
     tree: {
       seed: 1225,
       scale: 104,
-      lightCount: 48,
-      brightness: 100,
-      glow: 62,
+      lightCount: 56,
+      brightness: 104,
+      glow: 72,
       ribbon: true,
       topper: "star",
-      accent: "#f3cf8b"
+      accent: "#f7d695"
     },
     photos: [],
     audio: {
@@ -69,7 +72,7 @@
       label: "霜蓝极夜",
       hint: "银蓝树尘 · 香槟星灯",
       patch: {
-        scene: { preset: "frost", weather: "snow", background: "night", intensity: 100, wind: 0, speed: 100, haze: 55 },
+        scene: { preset: "frost", effect: "classic", weather: "snow", background: "night", intensity: 100, wind: 0, speed: 100, haze: 55 },
         tree: { accent: "#f3cf8b", ribbon: true, topper: "star" }
       }
     },
@@ -78,7 +81,7 @@
       label: "松绿香槟",
       hint: "深松绿树体 · 暖金灯带",
       patch: {
-        scene: { preset: "emerald", weather: "snow", background: "night", intensity: 96, wind: 8, speed: 96, haze: 48 },
+        scene: { preset: "emerald", effect: "classic", weather: "snow", background: "night", intensity: 96, wind: 8, speed: 96, haze: 48 },
         tree: { accent: "#ffd27d", ribbon: true, topper: "star" }
       }
     },
@@ -87,8 +90,26 @@
       label: "莓紫极光",
       hint: "莓粉星尘 · 紫蓝夜幕",
       patch: {
-        scene: { preset: "berry", weather: "motes", background: "aurora", intensity: 112, wind: -10, speed: 104, haze: 66 },
+        scene: { preset: "berry", effect: "classic", weather: "motes", background: "aurora", intensity: 112, wind: -10, speed: 104, haze: 66 },
         tree: { accent: "#ffd0ba", ribbon: true, topper: "heart" }
+      }
+    },
+    galaxy: {
+      id: "galaxy",
+      label: "星河旋涡",
+      hint: "蓝金星河 · 旋流光带",
+      patch: {
+        scene: { preset: "galaxy", effect: "vortex", weather: "motes", background: "nebula", intensity: 70, wind: 0, speed: 100, haze: 60 },
+        tree: { accent: "#f7d695", ribbon: true, topper: "star" }
+      }
+    },
+    rose: {
+      id: "rose",
+      label: "绯雪晶心",
+      hint: "玫粉晶雪 · 碎裂重组",
+      patch: {
+        scene: { preset: "rose", effect: "crystal", codePoem: true, weather: "snow", background: "roseNight", intensity: 120, wind: 14, speed: 110, haze: 52 },
+        tree: { accent: "#ffd0e4", ribbon: true, topper: "heart", glow: 78 }
       }
     }
   };
@@ -192,6 +213,8 @@
     var s = isPlainObject(src.scene) ? src.scene : {};
     var t = isPlainObject(src.tree) ? src.tree : {};
     var a = isPlainObject(src.audio) ? src.audio : {};
+    var preset = enumIn(s.preset, PRESET_IDS, d.scene.preset);
+    var effectDefault = preset === "galaxy" ? "vortex" : (preset === "rose" ? "crystal" : "classic");
     var out = {
       version: 1,
       letter: {
@@ -203,7 +226,9 @@
         cover: enumIn(l.cover, COVER_IDS, d.letter.cover)
       },
       scene: {
-        preset: enumIn(s.preset, PRESET_IDS, d.scene.preset),
+        preset: preset,
+        effect: enumIn(s.effect, EFFECT_IDS, effectDefault),
+        codePoem: s.codePoem === true,
         weather: enumIn(s.weather, WEATHER_IDS, d.scene.weather),
         background: enumIn(s.background, BACKGROUND_IDS, d.scene.background),
         intensity: numberIn(s.intensity, d.scene.intensity, 0, 160, true),
@@ -356,6 +381,7 @@
   return {
     COVER_IDS: COVER_IDS,
     PRESET_IDS: PRESET_IDS,
+    EFFECT_IDS: EFFECT_IDS,
     WEATHER_IDS: WEATHER_IDS,
     BACKGROUND_IDS: BACKGROUND_IDS,
     QUALITY_IDS: QUALITY_IDS,

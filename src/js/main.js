@@ -443,6 +443,7 @@
     this._updateFocusRectSoon();
     this.renderer.setActive(true);
     if (!this.paused) this.renderer.replay();
+    this._restartTitleIntro();
   };
 
   WinterStarApp.prototype._reloadGeometry = function (seed) {
@@ -606,6 +607,9 @@
     setText("#card-aside-name", recipient);
     this.bookCover.dataset.cover = c.letter.cover;
     this.cardScene.dataset.cover = c.letter.cover;
+    this.app.dataset.effect = c.scene.effect;
+    this.app.dataset.codePoem = c.scene.codePoem ? "true" : "false";
+    setText(".eyebrow-copy", c.scene.effect === "vortex" ? "A GALAXY FOR WINTER · 2026" : "A WISH UNDER THE STARS");
     this.treeLetterMessage = this.root.querySelector("#tree-letter-message");
     this._syncSoundUi();
     this._updateDockCaption();
@@ -629,9 +633,11 @@
   WinterStarApp.prototype._commitConfig = function (next, options) {
     options = options || {};
     var previousSeed = this.config.tree.seed;
+    var previousEffect = this.config.scene.effect;
     this.config = SL.normalizeConfig(next);
     var needsControls = options.source !== "control" && options.source !== "caption";
     this.applyConfig({ controls: needsControls });
+    if (this.config.scene.effect !== previousEffect && this.config.scene.effect === "vortex") this._restartTitleIntro();
     this._syncAudioEngine();
     this._scheduleDraftSave();
     if (this.config.tree.seed !== previousSeed) this._reloadGeometry(this.config.tree.seed);
@@ -852,6 +858,7 @@
     if (this.paused === paused) return;
     this.paused = paused;
     if (this._graphicsReady && this.renderer) this.renderer.setPaused(paused);
+    this.app.dataset.paused = paused ? "true" : "false";
     this.audio.setPaused(paused);
     this._setPausedUi(paused);
   };
@@ -860,7 +867,22 @@
     if (!this.story || this.story.scene !== "tree" || this._swappingRenderer) return;
     if (this.paused) this.setPaused(false);
     if (this._graphicsReady && this.renderer) this.renderer.replay();
+    this._restartTitleIntro();
     this.audio.retry();
+  };
+
+  WinterStarApp.prototype._restartTitleIntro = function () {
+    var overlay = this.root.querySelector(".letter-overlay");
+    if (!overlay) return;
+    overlay.style.animation = "none";
+    void overlay.offsetWidth;
+    overlay.style.animation = "";
+    var poem = this.root.querySelector(".code-poem");
+    if (poem) {
+      poem.classList.remove("is-typing");
+      void poem.offsetWidth;
+      poem.classList.add("is-typing");
+    }
   };
 
   WinterStarApp.prototype.toggleSound = function () {

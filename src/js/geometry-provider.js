@@ -38,12 +38,13 @@
           self._fallback(request.seed, request.resolve);
           return;
         }
+        var payload = { presets: data.presets, vortex: data.vortex || null, crystal: data.crystal || null };
         if (self.cache.size > 3) {
           var oldest = self.cache.keys().next().value;
           self.cache.delete(oldest);
         }
-        self.cache.set(request.seed, data.presets);
-        request.resolve(data.presets);
+        self.cache.set(request.seed, payload);
+        request.resolve(payload);
       };
       this.worker.onerror = function () {
         self.workerFailed = true;
@@ -71,8 +72,9 @@
       TM.GEOMETRY_PRESETS.forEach(function (preset) {
         presets[preset] = TM.generateGeometry(seed, preset);
       });
-      self.cache.set(seed, presets);
-      resolve(presets);
+      var payload = { presets: presets, vortex: TM.generateVortexGeometry(seed), crystal: TM.generateCrystalGeometry(seed) };
+      self.cache.set(seed, payload);
+      resolve(payload);
     }, 0);
   };
 

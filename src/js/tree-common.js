@@ -12,7 +12,7 @@
   var REST_YAW = 0.05;
   var REST_PITCH = 0.075;
   var REST_ZOOM = 1;
-  var GEOMETRY_PRESETS = ["frost", "emerald", "berry"];
+  var GEOMETRY_PRESETS = ["frost", "emerald", "berry", "galaxy", "rose"];
 
   var PALETTES = {
     frost: {
@@ -32,6 +32,18 @@
       mid: [0.44, 0.2, 0.47],
       tip: [0.97, 0.7, 0.84],
       ground: [0.48, 0.31, 0.54]
+    },
+    galaxy: {
+      deep: [0.035, 0.065, 0.23],
+      mid: [0.1, 0.36, 0.66],
+      tip: [1.0, 0.9, 0.7],
+      ground: [0.16, 0.48, 0.7]
+    },
+    rose: {
+      deep: [0.24, 0.035, 0.12],
+      mid: [0.76, 0.23, 0.42],
+      tip: [1.0, 0.83, 0.9],
+      ground: [0.64, 0.24, 0.38]
     }
   };
 
@@ -404,6 +416,159 @@
       ground: generateGround(makeRng(baseSeed ^ 0x6d0a22), palette),
       ambient: generateAmbient(makeRng(baseSeed ^ 0x7e5e77), palette)
     };
+  }
+
+  function generateVortexGeometry(seed) {
+    var baseSeed = (seed >>> 0) || 1225;
+    var rng = makeRng(baseSeed ^ 0x9a7c31);
+    var white = [1.0, 0.95, 0.82];
+    var gold = [1.0, 0.77, 0.4];
+    var cyan = [0.22, 0.68, 1.0];
+    var blue = [0.24, 0.4, 0.95];
+    var pink = [1.0, 0.58, 0.78];
+
+    var galaxy = makeWriter(12000);
+    for (var i = 0; i < 12000; i++) {
+      var r = 0.85 + 3.55 * Math.pow(rng(), 0.82);
+      var arm = Math.floor(rng() * 3);
+      var angle = arm * TAU / 3 + Math.log(r / 0.85) * 2.25 + (rng() - 0.5) * 0.55;
+      var rr = r + (rng() - 0.5) * 0.14;
+      var color;
+      if (r < 1.65) color = mix3(white, gold, rng() * 0.7);
+      else if (r < 2.85) color = mix3(blue, cyan, rng());
+      else color = mix3(gold, white, 0.2 + rng() * 0.65);
+      if (rng() < 0.12) color = mix3(color, white, 0.55);
+      galaxy.add(Math.cos(angle) * rr, 0.03 + rng() * 0.16, Math.sin(angle) * rr * 0.82,
+        color[0], color[1], color[2], 0.28 + 0.56 * rng(),
+        0.032 + 0.03 * Math.pow(rng(), 1.5) + (r < 1.65 ? 0.018 : 0), rng(), 0.45 + rng() * 0.9);
+    }
+
+    var streams = makeWriter(8000);
+    for (var j = 0; j < 8000; j++) {
+      var lane = j % 5;
+      var base = (Math.floor(j / 5) + rng()) / 1600;
+      var y = 0.24 + Math.pow(base, 0.92) * 5.3;
+      var t = clamp((y - 0.32) / 4.58, 0, 1);
+      var radius = treeRadius(t) * 1.05;
+      if (base < 0.17) radius += Math.pow(1 - base / 0.17, 1.6) * 2.25;
+      var sa = lane * TAU / 5 + base * TAU * 1.35 + (rng() - 0.5) * 0.14;
+      var sr = radius + (rng() - 0.5) * 0.16;
+      var sc = rng() < 0.46 ? mix3(white, gold, rng() * 0.7) : (rng() < 0.78 ? mix3(cyan, blue, rng() * 0.5) : mix3(pink, white, rng() * 0.55));
+      streams.add(Math.cos(sa) * sr, y + (rng() - 0.5) * 0.08, Math.sin(sa) * sr,
+        sc[0], sc[1], sc[2], 0.34 + 0.5 * rng(),
+        (rng() < 0.055 ? 0.07 : 0.026) + 0.036 * Math.pow(rng(), 1.4), rng(), 0.55 + rng() * 0.75);
+    }
+
+    var sparkles = makeWriter(170);
+    var sparkPalette = [white, gold, cyan, blue, pink, [0.62, 0.96, 0.86]];
+    var heroSizes = [0.56, 0.4, 0.32, 0.28, 0.24, 0.22];
+    for (var k = 0; k < 170; k++) {
+      var sx, sy, sz, ss;
+      if (k < heroSizes.length) {
+        sx = (rng() - 0.5) * (k === 0 ? 0.1 : 0.75); sy = 5.56 + (rng() - 0.5) * 0.55; sz = (rng() - 0.5) * 0.25; ss = heroSizes[k];
+      } else if (rng() < 0.72) {
+        var st = 0.14 + rng() * 0.82; sy = 0.6 + st * 4.35;
+        var sr2 = treeRadius(st) * (0.7 + 0.3 * rng()); var sa2 = rng() * TAU;
+        sx = Math.cos(sa2) * sr2; sz = Math.sin(sa2) * sr2; ss = 0.12 + rng() * 0.18;
+      } else {
+        var sa3 = rng() * TAU; var sr3 = 1.0 + rng() * 2.5;
+        sx = Math.cos(sa3) * sr3; sz = Math.sin(sa3) * sr3 * 0.82; sy = 0.15 + rng() * 0.55; ss = 0.1 + rng() * 0.16;
+      }
+      var spc = sparkPalette[k % sparkPalette.length];
+      sparkles.add(sx, sy, sz, spc[0], spc[1], spc[2], 0.65 + rng() * 0.32, ss, rng(), 0.55 + rng() * 1.5);
+    }
+
+    var orbits = makeWriter(720);
+    for (var ring = 1; ring <= 3; ring++) {
+      for (var q = 0; q < 240; q++) {
+        var th = q / 240 * TAU + rng() * 0.04;
+        var oc = ring === 1 ? mix3(white, gold, rng() * 0.6) : (ring === 2 ? mix3(cyan, white, rng() * 0.65) : mix3(gold, white, rng() * 0.35));
+        orbits.add(Math.cos(th), Math.sin(th), 0, oc[0], oc[1], oc[2],
+          0.4 + rng() * 0.38, 0.018 + rng() * 0.02, rng(), ring);
+      }
+    }
+    return { galaxy: galaxy.finish(), streams: streams.finish(), sparkles: sparkles.finish(), orbits: orbits.finish() };
+  }
+
+  function generateCrystalGeometry(seed) {
+    var baseSeed = (seed >>> 0) || 1225;
+    var rng = makeRng(baseSeed ^ 0xc0ffee);
+    var white = [1.0, 0.95, 0.98], pink = [1.0, 0.6, 0.8], rose = [1.0, 0.3, 0.6], gold = [1.0, 0.86, 0.72], ice = [0.78, 0.9, 1.0];
+
+    var portal = makeWriter(3200);
+    for (var i = 0; i < 3200; i++) {
+      var ring = i % 3;
+      var a = rng() * TAU;
+      var rx = 2.15 + ring * 0.52 + (rng() - 0.5) * 0.14;
+      var ry = 0.72 + ring * 0.13;
+      var pc = ring === 0 ? mix3(white, gold, rng() * 0.5) : (rng() < 0.6 ? mix3(pink, white, rng() * 0.5) : mix3(rose, pink, rng()));
+      portal.add(Math.cos(a) * rx, 2.9 + Math.sin(a) * ry, Math.sin(a) * rx * 0.2 + (rng() - 0.5) * 0.12,
+        pc[0], pc[1], pc[2], 0.24 + rng() * 0.6, 0.022 + rng() * 0.042, rng(), 0.6 + rng() * 0.8 + ring * 0.25);
+    }
+
+    var gift = makeWriter(920);
+    var hx = 0.72, hy = 0.56, hz = 0.64, gy = 0.72;
+    for (var j = 0; j < 920; j++) {
+      var gx, gy2, gz, gc;
+      if (j < 660) {
+        var edge = Math.floor(rng() * 12), u = rng(), v = rng() < 0.5 ? -1 : 1;
+        var ox = (rng() < 0.5 ? -hx : hx), oy = gy + (rng() < 0.5 ? -hy : hy), oz = v * hz;
+        if (edge < 4) { gx = u * 2 * hx - hx; gy2 = gy - hy; gz = v * hz; }
+        else if (edge < 8) { gx = (rng() < 0.5 ? -hx : hx); gy2 = gy + u * 2 * hy - hy; gz = v * hz; }
+        else { gx = u * 2 * hx - hx; gy2 = gy + (rng() < 0.5 ? -hy : hy); gz = rng() * 2 * hz - hz; }
+        gc = rng() < 0.5 ? mix3(white, pink, rng()) : mix3(pink, gold, rng() * 0.5);
+      } else if (j < 780) {
+        gx = (rng() - 0.5) * 0.28; gy2 = gy + rng() * 2 * hy; gz = hz + 0.01;
+        gc = mix3(gold, white, rng() * 0.55);
+      } else {
+        gx = (rng() - 0.5) * 2 * hx; gy2 = gy + hy; gz = (rng() - 0.5) * 2 * hz;
+        gc = mix3(pink, white, rng() * 0.6);
+      }
+      gift.add(gx, gy2, gz, gc[0], gc[1], gc[2], 0.35 + rng() * 0.5, 0.026 + rng() * 0.028, rng(), rng());
+    }
+
+    var crystals = makeWriter(210);
+    for (var k = 0; k < 210; k++) {
+      var cx, cy, cz, cs, cm, cc;
+      if (k < 24) {
+        var pa = rng() * TAU, pr = 2.15 + (k % 3) * 0.56;
+        cx = Math.cos(pa) * pr; cy = 2.9 + Math.sin(pa) * (0.74 + (k % 3) * 0.13); cz = Math.sin(pa) * pr * 0.22;
+        cs = 0.16 + rng() * 0.2; cm = -0.55 - rng() * 0.4;
+        cc = rng() < 0.5 ? mix3(white, pink, rng() * 0.7) : mix3(pink, rose, rng() * 0.55);
+      } else {
+        var t = 0.1 + rng() * 0.88; cy = 0.6 + t * 4.5;
+        var rad = treeRadius(t) * (0.5 + rng() * 0.56); var ca = rng() * TAU;
+        cx = Math.cos(ca) * rad; cz = Math.sin(ca) * rad; cs = 0.09 + rng() * 0.2; cm = 0.25 + rng() * 0.75;
+        var pick = rng();
+        cc = pick < 0.4 ? mix3(white, pink, rng() * 0.7) : (pick < 0.7 ? mix3(pink, rose, rng() * 0.8) : (pick < 0.88 ? mix3(gold, white, rng() * 0.5) : mix3(ice, white, rng() * 0.5)));
+      }
+      crystals.add(cx, cy, cz, cc[0], cc[1], cc[2], 0.7 + rng() * 0.28, cs, rng(), cm);
+    }
+
+    var heartHalo = makeWriter(420);
+    for (var h = 0; h < 420; h++) {
+      if (h < 300) {
+        var ht = h / 300 * TAU;
+        var hxp = 16 * Math.pow(Math.sin(ht), 3) / 16;
+        var hyp = (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) / 16;
+        var hc = rng() < 0.55 ? mix3(pink, white, rng() * 0.65) : mix3(rose, pink, rng() * 0.6);
+        heartHalo.add(hxp * 0.95 + (rng() - 0.5) * 0.06, hyp * 0.95 + 0.05 + (rng() - 0.5) * 0.06, (rng() - 0.5) * 0.08,
+          hc[0], hc[1], hc[2], 0.4 + rng() * 0.5, 0.026 + rng() * 0.036, rng(), 0);
+      } else {
+        var oa = rng() * TAU, or = 0.78 + (h % 3) * 0.15;
+        var oc = (h % 3) === 0 ? mix3(gold, white, rng() * 0.4) : mix3(pink, white, rng() * 0.65);
+        heartHalo.add(Math.cos(oa) * or, Math.sin(oa) * or * 0.46, (rng() - 0.5) * 0.05,
+          oc[0], oc[1], oc[2], 0.35 + rng() * 0.4, 0.02 + rng() * 0.026, rng(), 1 + (h % 3));
+      }
+    }
+    var shock = makeWriter(520);
+    for (var s = 0; s < 520; s++) {
+      var sha = rng() * TAU;
+      var sc = rng() < 0.55 ? mix3(white, pink, rng() * 0.6) : (rng() < 0.8 ? mix3(pink, rose, rng() * 0.7) : mix3(gold, white, rng() * 0.6));
+      shock.add(Math.cos(sha) * (1.08 + rng() * 0.12), 2.8 + Math.sin(sha) * (0.46 + rng() * 0.04), Math.sin(sha) * 0.55,
+        sc[0], sc[1], sc[2], 0.32 + rng() * 0.45, 0.026 + rng() * 0.04, rng(), rng());
+    }
+    return { portal: portal.finish(), gift: gift.finish(), crystals: crystals.finish(), heartHalo: heartHalo.finish(), shock: shock.finish() };
   }
 
   function normalize3(v) {
@@ -792,6 +957,8 @@
     treeRadius: treeRadius,
     coneRadiusAtY: coneRadiusAtY,
     generateGeometry: generateGeometry,
+    generateVortexGeometry: generateVortexGeometry,
+    generateCrystalGeometry: generateCrystalGeometry,
     buildCamera: buildCamera,
     perspective: perspective,
     multiply4: multiply4,

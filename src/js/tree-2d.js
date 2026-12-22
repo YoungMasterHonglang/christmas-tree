@@ -74,6 +74,18 @@
       mid: [0.22, 0.12, 0.21],
       bot: [0.042, 0.032, 0.062],
       glow: [0.45, 0.23, 0.27]
+    },
+    nebula: {
+      top: [0.016, 0.02, 0.06],
+      mid: [0.04, 0.07, 0.19],
+      bot: [0.018, 0.024, 0.062],
+      glow: [0.14, 0.22, 0.5]
+    },
+    roseNight: {
+      top: [0.04, 0.012, 0.03],
+      mid: [0.17, 0.04, 0.095],
+      bot: [0.035, 0.01, 0.028],
+      glow: [0.42, 0.12, 0.22]
     }
   };
 
@@ -103,6 +115,9 @@
     this.focusRect = { x: 0, y: 0, width: 1, height: 1 };
     this.geometry = null;
     this.geometryByPreset = {};
+    this.vortexGeometry = null;
+    this.crystalGeometry = null;
+    this.vortexClasses = null;
     this.geoKey = "";
     this.resourceKey = "";
     this.sprites = [];
@@ -195,11 +210,23 @@
       ambient: classifyBuffer(this.geometry.ambient, this.colorList),
       snow: classifyBuffer(this.geometry.snow, this.colorList)
     };
+    this.vortexClasses = null;
+    if (this.vortexGeometry) {
+      this.vortexClasses = {};
+      for (var vk in this.vortexGeometry) {
+        if (this.vortexGeometry[vk] && this.vortexGeometry[vk].data) {
+          this.vortexClasses[vk] = classifyBuffer(this.vortexGeometry[vk], this.colorList);
+        }
+      }
+    }
     this.resourceKey = resourceKey;
   };
 
-  Canvas2DTreeRenderer.prototype.setGeometry = function (presets) {
-    this.geometryByPreset = presets || {};
+  Canvas2DTreeRenderer.prototype.setGeometry = function (payload) {
+    if (!payload) return;
+    this.geometryByPreset = payload.presets || payload;
+    this.vortexGeometry = payload.vortex || null;
+    this.crystalGeometry = payload.crystal || null;
     this.resourceKey = "";
     this._ensureResources();
     this._needsRender = true;
@@ -372,6 +399,22 @@
       this._auroraEllipse(ac, w * 0.42, h * 0.23, w * 0.48, h * 0.09, -0.15, [0.2, 0.78, 0.64], 0.23);
       this._auroraEllipse(ac, w * 0.66, h * 0.33, w * 0.44, h * 0.08, -0.09, [0.5, 0.31, 0.86], 0.2);
       this._auroraEllipse(ac, w * 0.30, h * 0.38, w * 0.36, h * 0.07, 0.13, [0.18, 0.56, 0.7], 0.16);
+    } else if (config.scene.background === "nebula") {
+      aurora = document.createElement("canvas");
+      aurora.width = base.width;
+      aurora.height = base.height;
+      var nc = aurora.getContext("2d");
+      this._auroraEllipse(nc, w * 0.68, h * 0.27, w * 0.5, h * 0.16, -0.2, [0.2, 0.38, 0.9], 0.24);
+      this._auroraEllipse(nc, w * 0.45, h * 0.42, w * 0.42, h * 0.12, 0.1, [0.5, 0.32, 0.78], 0.17);
+      this._auroraEllipse(nc, w * 0.82, h * 0.52, w * 0.22, h * 0.08, -0.3, [0.9, 0.62, 0.32], 0.12);
+    } else if (config.scene.background === "roseNight") {
+      aurora = document.createElement("canvas");
+      aurora.width = base.width;
+      aurora.height = base.height;
+      var rc = aurora.getContext("2d");
+      this._auroraEllipse(rc, w * 0.64, h * 0.3, w * 0.52, h * 0.16, -0.2, [0.95, 0.25, 0.52], 0.25);
+      this._auroraEllipse(rc, w * 0.36, h * 0.44, w * 0.4, h * 0.1, 0.12, [0.72, 0.18, 0.42], 0.2);
+      this._auroraEllipse(rc, w * 0.78, h * 0.48, w * 0.22, h * 0.08, -0.25, [1.0, 0.68, 0.62], 0.13);
     }
     this._bgCacheKey = key;
     this._bgCacheData = { base: base, aurora: aurora };
@@ -555,9 +598,18 @@
     o.stride = Math.max(1, Math.ceil(geometry.ambient.count * 0.92 * density / 620));
     o.sizeMul = 1.42; o.alphaMul = 0.64;
     this._drawBuffer(ctx, geometry.ambient, this.classes.ambient, 5, o);
-    o.stride = Math.max(1, Math.ceil(geometry.ground.count * 0.92 * density / 640));
-    o.sizeMul = 1.46; o.alphaMul = 0.7;
-    this._drawBuffer(ctx, geometry.ground, this.classes.ground, 5, o);
+    var vortex = config.scene.effect === "vortex" && this.vortexGeometry && this.vortexClasses;
+    if (vortex) {
+      if (this.vortexGeometry.galaxy) {
+        o.stride = Math.max(1, Math.ceil(this.vortexGeometry.galaxy.count / (mobile ? 1300 : 2300)));
+        o.sizeMul = 1.55; o.alphaMul = 0.14;
+        this._drawBuffer(ctx, this.vortexGeometry.galaxy, this.vortexClasses.galaxy, 5, o);
+      }
+    } else {
+      o.stride = Math.max(1, Math.ceil(geometry.ground.count * 0.92 * density / 640));
+      o.sizeMul = 1.46; o.alphaMul = 0.7;
+      this._drawBuffer(ctx, geometry.ground, this.classes.ground, 5, o);
+    }
     o.stride = Math.max(1, Math.ceil(geometry.tree.count * 0.92 * density / (mobile ? 3400 : 5600)));
     o.sizeMul = 1.38; o.alphaMul = 0.44;
     this._drawBuffer(ctx, geometry.tree, this.classes.tree, 0, o);
@@ -570,6 +622,17 @@
     o.sizeMul = 1.55; o.alphaMul = 0.68;
     if (config.tree.topper === "star") this._drawBuffer(ctx, geometry.star, null, 3, o);
     else if (config.tree.topper === "heart") this._drawBuffer(ctx, geometry.heart, null, 3, o);
+    if (vortex) {
+      if (this.vortexGeometry.streams) {
+        o.stride = Math.max(1, Math.ceil(this.vortexGeometry.streams.count / (mobile ? 700 : 1300)));
+        o.sizeMul = 1.45; o.alphaMul = 0.2;
+        this._drawBuffer(ctx, this.vortexGeometry.streams, this.vortexClasses.streams, 5, o);
+      }
+      if (this.vortexGeometry.sparkles) {
+        o.stride = 2; o.sizeMul = 1.7; o.alphaMul = 0.55;
+        this._drawBuffer(ctx, this.vortexGeometry.sparkles, this.vortexClasses.sparkles, 5, o);
+      }
+    }
     if (config.scene.weather !== "none" && config.scene.intensity > 0) {
       var targetSnow = 2000 * (config.scene.intensity / 100) * (mobile ? 0.64 : 1) * q;
       o.stride = Math.max(1, Math.ceil(geometry.snow.count / Math.max(80, targetSnow)));

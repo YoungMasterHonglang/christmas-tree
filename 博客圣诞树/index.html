@@ -2545,6 +2545,251 @@ svg {
   }
 }
 
+/* Vortex poster mode: original cinematic title treatment. */
+@keyframes vortexCopyIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.app[data-effect="vortex"] .letter-overlay {
+  width: min(38vw, 540px);
+  animation: vortexCopyIn 1.25s var(--ease-out) 3.6s both;
+}
+
+.app[data-effect="vortex"] .letter-overlay .eyebrow {
+  color: #f6dba6;
+  letter-spacing: 0.27em;
+}
+
+.app[data-effect="vortex"] .tree-letter-title {
+  color: #ffe5ae;
+  font-size: clamp(38px, 3.85vw, 62px);
+  line-height: 1.22;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 36px rgba(255, 208, 132, 0.18);
+  background: linear-gradient(160deg, #fff7e7 6%, #ffe4ab 48%, #dfae68 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.app[data-effect="vortex"] .tree-letter-message,
+.app[data-effect="vortex"] .tree-letter-sign .signature-line {
+  display: none;
+}
+
+.app[data-effect="vortex"] .tree-letter-sign {
+  margin-top: 22px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.app[data-effect="vortex"] .letter-overlay::after {
+  content: "MERRY CHRISTMAS";
+  display: block;
+  margin-top: 28px;
+  padding-top: 18px;
+  width: min(100%, 336px);
+  border-top: 1px solid rgba(246, 219, 166, 0.42);
+  color: rgba(255, 233, 193, 0.82);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.42em;
+}
+
+.app[data-effect="vortex"] .tree-letter-date {
+  margin-top: 14px;
+  color: rgba(222, 207, 180, 0.7);
+}
+
+@media (max-width: 860px) {
+  .app[data-effect="vortex"] .letter-overlay {
+    width: 90vw;
+    top: 76px;
+  }
+
+  .app[data-effect="vortex"] .letter-overlay .eyebrow {
+    margin-bottom: 8px;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+  }
+
+  .app[data-effect="vortex"] .tree-letter-to {
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .app[data-effect="vortex"] .tree-letter-title {
+    font-size: clamp(27px, 7.8vw, 38px);
+    line-height: 1.22;
+  }
+
+  .app[data-effect="vortex"] .letter-overlay::after {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 8px;
+    width: min(100%, 260px);
+  }
+
+  .app[data-effect="vortex"] .tree-letter-sign {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-effect="vortex"] .letter-overlay {
+    animation-delay: 0s !important;
+  }
+}
+
+/* Crystal poem mode: original code overlay and rose-ivory poster typography. */
+@keyframes codeLineIn {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+.code-poem {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: 108px;
+  left: clamp(26px, 4.6vw, 66px);
+  width: min(43vw, 470px);
+  padding: 14px 18px 16px;
+  border-left: 1px solid rgba(255, 168, 202, 0.48);
+  background: linear-gradient(90deg, rgba(18, 4, 12, 0.62), rgba(18, 4, 12, 0));
+  color: rgba(255, 225, 236, 0.8);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.app[data-effect="crystal"][data-code-poem="true"] .code-poem { display: block; }
+
+.code-poem-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 168, 202, 0.2);
+  color: #ffd4e4;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.code-poem-head i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6fa8;
+  box-shadow: 0 0 9px rgba(255, 111, 168, 0.9);
+}
+
+.code-poem-time { margin-left: auto; color: rgba(255, 212, 228, 0.55); }
+.code-line { margin: 0; white-space: pre; color: rgba(255, 225, 236, 0.82); }
+.code-comment { color: rgba(255, 175, 205, 0.56); }
+
+@keyframes codeGroupFade { 0%, 98% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes codeGroupStay { 0%, 100% { opacity: 1; } }
+.code-poem { padding-bottom: 128px; }
+.code-group { position: absolute; top: 48px; left: 18px; right: 18px; opacity: 0; }
+.code-poem.is-typing .code-group--1 { animation: codeGroupFade 7.3s steps(1, end) 0.4s both; }
+.code-poem.is-typing .code-group--2 { animation: codeGroupFade 1.45s steps(1, end) 7.75s both; }
+.code-poem.is-typing .code-group--3 { animation: codeGroupFade 1.7s steps(1, end) 9.2s both; }
+.code-poem.is-typing .code-group--4 { animation: codeGroupStay 8.6s steps(1, end) 10.9s both; }
+.code-poem.is-typing .code-line {
+  opacity: 0;
+  animation: codeLineIn 0.36s steps(1, end) forwards;
+}
+.code-group--1 .code-line:nth-child(1) { animation-delay: 0.55s; }
+.code-group--1 .code-line:nth-child(2) { animation-delay: 0.85s; }
+.code-group--1 .code-line:nth-child(3) { animation-delay: 1.15s; }
+.code-group--1 .code-line:nth-child(4) { animation-delay: 1.45s; }
+.code-group--2 .code-line:nth-child(1) { animation-delay: 7.85s; }
+.code-group--2 .code-line:nth-child(2) { animation-delay: 8.15s; }
+.code-group--3 .code-line:nth-child(1) { animation-delay: 9.35s; }
+.code-group--3 .code-line:nth-child(2) { animation-delay: 9.65s; }
+.code-group--3 .code-line:nth-child(3) { animation-delay: 9.95s; }
+.code-group--3 .code-line:nth-child(4) { animation-delay: 10.25s; }
+.code-group--4 .code-line:nth-child(1) { animation-delay: 11.05s; }
+.code-group--4 .code-line:nth-child(2) { animation-delay: 11.35s; }
+.code-group--4 .code-line:nth-child(3) { animation-delay: 11.65s; }
+
+.app[data-effect="crystal"] .letter-overlay {
+  animation: vortexCopyIn 0.55s var(--ease-out) 9.25s both;
+}
+
+.app[data-effect="crystal"] .letter-overlay .eyebrow { color: #ffd7e6; }
+
+.app[data-effect="crystal"] .tree-letter-title {
+  color: #ffe4ee;
+  background: linear-gradient(160deg, #fff8f1 4%, #ffd4e1 48%, #ff8fbd 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 34px rgba(255, 130, 182, 0.2);
+}
+
+.app[data-effect="crystal"] .letter-overlay::after {
+  content: "Merry Christmas";
+  display: block;
+  margin-top: 18px;
+  width: auto;
+  border-top: 0;
+  color: #ffd9e8;
+  font-family: var(--font-hand);
+  font-size: clamp(26px, 2.5vw, 38px);
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-shadow: 0 0 22px rgba(255, 117, 172, 0.36);
+}
+
+.app[data-paused="true"] .letter-overlay,
+.app[data-paused="true"] .code-poem .code-line {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 860px) {
+  .app[data-effect="crystal"] .letter-overlay {
+    top: 98px;
+    width: 90vw;
+  }
+  .app[data-effect="crystal"] .letter-overlay .eyebrow,
+  .app[data-effect="crystal"] .tree-letter-to,
+  .app[data-effect="crystal"] .tree-letter-message,
+  .app[data-effect="crystal"] .tree-letter-sign {
+    display: none;
+  }
+  .app[data-effect="crystal"] .tree-letter-title {
+    font-size: clamp(27px, 7.8vw, 38px);
+    line-height: 1.22;
+  }
+  .app[data-effect="crystal"] .letter-overlay::after {
+    margin-top: 10px;
+    font-size: 27px;
+  }
+  .code-poem {
+    top: 68px;
+    left: 18px;
+    width: calc(100% - 36px);
+    padding: 0;
+    border-left: 0;
+    background: none;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .code-poem-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; font-size: 9px; }
+  .code-poem .code-group { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app[data-effect="crystal"] .letter-overlay { animation-delay: 0s !important; }
+  .code-poem.is-typing .code-line { animation-delay: 0s !important; animation-duration: 0.01ms !important; }
+}
+
 /* ── workspace.css ── */
 /* ─────────────  Bottom dock  ───────────── */
 .dock {
@@ -3036,6 +3281,12 @@ svg {
 .preset-card--berry .preset-orbs i:nth-child(1) { background: #8c55a5; color: #8c55a5; }
 .preset-card--berry .preset-orbs i:nth-child(2) { background: #ffd2dc; color: #ffd2dc; }
 .preset-card--berry .preset-orbs i:nth-child(3) { background: #ffd0ba; color: #ffd0ba; }
+.preset-card--galaxy .preset-orbs i:nth-child(1) { background: #4f8fea; color: #4f8fea; }
+.preset-card--galaxy .preset-orbs i:nth-child(2) { background: #81e2ff; color: #81e2ff; }
+.preset-card--galaxy .preset-orbs i:nth-child(3) { background: #ffe0a0; color: #ffe0a0; }
+.preset-card--rose .preset-orbs i:nth-child(1) { background: #b52d62; color: #b52d62; }
+.preset-card--rose .preset-orbs i:nth-child(2) { background: #ff75ac; color: #ff75ac; }
+.preset-card--rose .preset-orbs i:nth-child(3) { background: #ffe0ea; color: #ffe0ea; }
 
 .preset-card strong {
   display: block;
@@ -3345,6 +3596,37 @@ input[type="range"]::-moz-range-thumb {
   background:
     radial-gradient(circle at 70% 28%, rgba(255, 231, 198, 0.7) 0 1.5px, transparent 2.5px),
     linear-gradient(160deg, #100c1c, #51354a 60%, #9d6e73);
+}
+
+.scene-choice--nebula i {
+  background:
+    radial-gradient(ellipse at 66% 36%, rgba(101, 134, 255, 0.62) 0 16%, transparent 44%),
+    radial-gradient(ellipse at 28% 58%, rgba(244, 204, 135, 0.36) 0 13%, transparent 40%),
+    linear-gradient(160deg, #050716, #1c2350 58%, #452d68);
+}
+
+.scene-choice--roseNight i {
+  background:
+    radial-gradient(ellipse at 66% 38%, rgba(255, 104, 166, 0.58) 0 16%, transparent 45%),
+    radial-gradient(ellipse at 28% 62%, rgba(255, 205, 190, 0.32) 0 12%, transparent 40%),
+    linear-gradient(160deg, #14040c, #46102c 58%, #76254f);
+}
+
+.code-poem-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--mist);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.code-poem-toggle input {
+  accent-color: #ff9dc6;
+  width: 15px;
+  height: 15px;
 }
 
 .scene-choice:hover {
@@ -4256,9 +4538,33 @@ input[type="range"]::-moz-range-thumb {
           </div>
         </section>
 
-        <section id="tree-ui" class="tree-ui" aria-labelledby="tree-letter-title" hidden>
-          <div class="letter-overlay" id="letter-overlay">
-            <p class="eyebrow"><span class="eyebrow-line"></span>A WISH UNDER THE STARS</p>
+<section id="tree-ui" class="tree-ui" aria-labelledby="tree-letter-title" hidden>
+<aside class="code-poem" aria-hidden="true">
+  <div class="code-poem-head"><i></i><span>winter-letter.js</span><span class="code-poem-time">19.5s</span></div>
+  <div class="code-group code-group--1">
+    <p class="code-line code-comment">// 雪落成光</p>
+    <p class="code-line">const gate = unfold.snow(t);</p>
+    <p class="code-line">const shard = prism.catch(t);</p>
+    <p class="code-line">const pine = gather.light(t);</p>
+  </div>
+  <div class="code-group code-group--2">
+    <p class="code-line code-comment">// 聚一束光</p>
+    <p class="code-line">const pulse = gather.breath(t);</p>
+  </div>
+  <div class="code-group code-group--3">
+    <p class="code-line code-comment">// 风起，晶片逆流</p>
+    <p class="code-line">const dust = scatter.pine(t);</p>
+    <p class="code-line">const silk = weave.wind(t);</p>
+    <p class="code-line">const heart = keep.wish(t);</p>
+  </div>
+  <div class="code-group code-group--4">
+    <p class="code-line code-comment">// 光丝归位，落笔成诗</p>
+    <p class="code-line">const stream = weave.back(t);</p>
+    <p class="code-line">const ink = write.toYou(t);</p>
+  </div>
+</aside>
+<div class="letter-overlay" id="letter-overlay">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-copy">A WISH UNDER THE STARS</span></p>
             <p class="tree-to" id="tree-letter-to">给 想一起看雪的你</p>
             <h1 class="tree-letter-title" id="tree-letter-title" tabindex="-1">愿你的冬天，总有微光</h1>
             <p class="tree-letter-message" id="tree-letter-message"></p>
@@ -4347,9 +4653,11 @@ input[type="range"]::-moz-range-thumb {
             <fieldset class="field-group">
               <legend>星树配色</legend>
               <div class="preset-grid">
-                <button class="preset-card preset-card--frost" type="button" data-preset="frost" aria-pressed="true"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>霜蓝极夜</strong><small>银蓝树尘 · 香槟星灯</small></span></button>
+                <button class="preset-card preset-card--frost" type="button" data-preset="frost" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>霜蓝极夜</strong><small>银蓝树尘 · 香槟星灯</small></span></button>
                 <button class="preset-card preset-card--emerald" type="button" data-preset="emerald" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>松绿香槟</strong><small>深松绿树体 · 暖金灯带</small></span></button>
                 <button class="preset-card preset-card--berry" type="button" data-preset="berry" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>莓紫极光</strong><small>莓粉星尘 · 紫蓝夜幕</small></span></button>
+                <button class="preset-card preset-card--galaxy" type="button" data-preset="galaxy" aria-pressed="true"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>星河旋涡</strong><small>蓝金星河 · 旋流光带</small></span></button>
+                <button class="preset-card preset-card--rose" type="button" data-preset="rose" aria-pressed="false"><span class="preset-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>绯雪晶心</strong><small>玫粉晶雪 · 碎裂重组</small></span></button>
               </div>
             </fieldset>
             <label class="field field--range">
@@ -4392,9 +4700,11 @@ input[type="range"]::-moz-range-thumb {
             <fieldset class="field-group">
               <legend>天空底色</legend>
               <div class="scene-choices">
-                <button class="scene-choice scene-choice--night" type="button" data-set="scene.background" data-value="night" aria-pressed="true"><i></i><span>极夜蓝</span></button>
+                <button class="scene-choice scene-choice--night" type="button" data-set="scene.background" data-value="night" aria-pressed="false"><i></i><span>极夜蓝</span></button>
                 <button class="scene-choice scene-choice--aurora" type="button" data-set="scene.background" data-value="aurora" aria-pressed="false"><i></i><span>极光</span></button>
                 <button class="scene-choice scene-choice--dusk" type="button" data-set="scene.background" data-value="dusk" aria-pressed="false"><i></i><span>暮色紫</span></button>
+                <button class="scene-choice scene-choice--nebula" type="button" data-set="scene.background" data-value="nebula" aria-pressed="true"><i></i><span>星云紫</span></button>
+                <button class="scene-choice scene-choice--roseNight" type="button" data-set="scene.background" data-value="roseNight" aria-pressed="false"><i></i><span>绯夜玫紫</span></button>
               </div>
             </fieldset>
             <fieldset class="field-group">
@@ -4421,6 +4731,15 @@ input[type="range"]::-moz-range-thumb {
               <span class="field-label">薄雾浓度 <output data-output="scene.haze" for="in-scene-haze">55</output></span>
               <input id="in-scene-haze" type="range" data-config="scene.haze" min="0" max="100" step="1">
             </label>
+            <fieldset class="field-group music-group">
+              <legend>动态效果 <small>星河流转 · 6 秒编排</small></legend>
+              <div class="segmented segmented--wide" role="group" aria-label="动态效果">
+                <button type="button" data-set="scene.effect" data-value="classic" aria-pressed="false">经典星光</button>
+                <button type="button" data-set="scene.effect" data-value="vortex" aria-pressed="true">星河流转</button>
+                <button type="button" data-set="scene.effect" data-value="crystal" aria-pressed="false">晶雪重组</button>
+              </div>
+              <label class="switch-row code-poem-toggle"><input type="checkbox" data-config="scene.codePoem"><span>显示代码诗覆层</span></label>
+            </fieldset>
             <fieldset class="field-group music-group">
               <legend>画质</legend>
               <div class="segmented segmented--wide" role="group" aria-label="星树画质">
@@ -4547,8 +4866,8 @@ input[type="range"]::-moz-range-thumb {
     </div>
   </template>
 
-  <script>window.__STARLETTER_BOOT__={"mode":"main","runtimeUrl":"assets/app.78f02a16ea.js","workerUrl":"assets/tree-worker.098edc0b08.js"};</script>
+  <script>window.__STARLETTER_BOOT__={"mode":"main","runtimeUrl":"assets/app.0b41e5532a.js","workerUrl":"assets/tree-worker.7c51965487.js"};</script>
   <script>(function(){var r=document.getElementById("app-root"),t=document.getElementById("app-shell-template");if(r&&t&&!r.firstElementChild)r.appendChild(t.content.cloneNode(true));})();</script>
-  <script defer src="assets/app.78f02a16ea.js"></script>
+  <script defer src="assets/app.0b41e5532a.js"></script>
 </body>
 </html>

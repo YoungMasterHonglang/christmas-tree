@@ -7,9 +7,10 @@
   "use strict";
 
   var COVER_IDS = ["frost", "bells", "hearth", "galaxy"];
-  var PRESET_IDS = ["frost", "emerald", "berry"];
+  var PRESET_IDS = ["frost", "emerald", "berry", "galaxy", "rose"];
   var WEATHER_IDS = ["snow", "motes", "none"];
-  var BACKGROUND_IDS = ["night", "aurora", "dusk"];
+  var BACKGROUND_IDS = ["night", "aurora", "dusk", "nebula", "roseNight"];
+  var EFFECT_IDS = ["classic", "vortex", "crystal"];
   var QUALITY_IDS = ["auto", "smooth", "cinematic"];
   var AUDIO_TRACK_IDS = ["first-snow", "starlight"];
   var TOPPER_IDS = ["star", "heart", "none"];
@@ -36,25 +37,27 @@
       cover: "frost"
     },
     scene: {
-      preset: "frost",
-      weather: "snow",
-      background: "night",
-      intensity: 100,
+      preset: "galaxy",
+      effect: "vortex",
+      codePoem: false,
+      weather: "motes",
+      background: "nebula",
+      intensity: 70,
       wind: 0,
       speed: 100,
-      haze: 55,
+      haze: 60,
       autoRotate: true,
       quality: "auto"
     },
     tree: {
       seed: 1225,
       scale: 104,
-      lightCount: 48,
-      brightness: 100,
-      glow: 62,
+      lightCount: 56,
+      brightness: 104,
+      glow: 72,
       ribbon: true,
       topper: "star",
-      accent: "#f3cf8b"
+      accent: "#f7d695"
     },
     photos: [],
     audio: {
@@ -70,7 +73,7 @@
       label: "霜蓝极夜",
       hint: "银蓝树尘 · 香槟星灯",
       patch: {
-        scene: { preset: "frost", weather: "snow", background: "night", intensity: 100, wind: 0, speed: 100, haze: 55 },
+        scene: { preset: "frost", effect: "classic", weather: "snow", background: "night", intensity: 100, wind: 0, speed: 100, haze: 55 },
         tree: { accent: "#f3cf8b", ribbon: true, topper: "star" }
       }
     },
@@ -79,7 +82,7 @@
       label: "松绿香槟",
       hint: "深松绿树体 · 暖金灯带",
       patch: {
-        scene: { preset: "emerald", weather: "snow", background: "night", intensity: 96, wind: 8, speed: 96, haze: 48 },
+        scene: { preset: "emerald", effect: "classic", weather: "snow", background: "night", intensity: 96, wind: 8, speed: 96, haze: 48 },
         tree: { accent: "#ffd27d", ribbon: true, topper: "star" }
       }
     },
@@ -88,8 +91,26 @@
       label: "莓紫极光",
       hint: "莓粉星尘 · 紫蓝夜幕",
       patch: {
-        scene: { preset: "berry", weather: "motes", background: "aurora", intensity: 112, wind: -10, speed: 104, haze: 66 },
+        scene: { preset: "berry", effect: "classic", weather: "motes", background: "aurora", intensity: 112, wind: -10, speed: 104, haze: 66 },
         tree: { accent: "#ffd0ba", ribbon: true, topper: "heart" }
+      }
+    },
+    galaxy: {
+      id: "galaxy",
+      label: "星河旋涡",
+      hint: "蓝金星河 · 旋流光带",
+      patch: {
+        scene: { preset: "galaxy", effect: "vortex", weather: "motes", background: "nebula", intensity: 70, wind: 0, speed: 100, haze: 60 },
+        tree: { accent: "#f7d695", ribbon: true, topper: "star" }
+      }
+    },
+    rose: {
+      id: "rose",
+      label: "绯雪晶心",
+      hint: "玫粉晶雪 · 碎裂重组",
+      patch: {
+        scene: { preset: "rose", effect: "crystal", codePoem: true, weather: "snow", background: "roseNight", intensity: 120, wind: 14, speed: 110, haze: 52 },
+        tree: { accent: "#ffd0e4", ribbon: true, topper: "heart", glow: 78 }
       }
     }
   };
@@ -193,6 +214,8 @@
     var s = isPlainObject(src.scene) ? src.scene : {};
     var t = isPlainObject(src.tree) ? src.tree : {};
     var a = isPlainObject(src.audio) ? src.audio : {};
+    var preset = enumIn(s.preset, PRESET_IDS, d.scene.preset);
+    var effectDefault = preset === "galaxy" ? "vortex" : (preset === "rose" ? "crystal" : "classic");
     var out = {
       version: 1,
       letter: {
@@ -204,7 +227,9 @@
         cover: enumIn(l.cover, COVER_IDS, d.letter.cover)
       },
       scene: {
-        preset: enumIn(s.preset, PRESET_IDS, d.scene.preset),
+        preset: preset,
+        effect: enumIn(s.effect, EFFECT_IDS, effectDefault),
+        codePoem: s.codePoem === true,
         weather: enumIn(s.weather, WEATHER_IDS, d.scene.weather),
         background: enumIn(s.background, BACKGROUND_IDS, d.scene.background),
         intensity: numberIn(s.intensity, d.scene.intensity, 0, 160, true),
@@ -357,6 +382,7 @@
   return {
     COVER_IDS: COVER_IDS,
     PRESET_IDS: PRESET_IDS,
+    EFFECT_IDS: EFFECT_IDS,
     WEATHER_IDS: WEATHER_IDS,
     BACKGROUND_IDS: BACKGROUND_IDS,
     QUALITY_IDS: QUALITY_IDS,
@@ -402,7 +428,7 @@
   var REST_YAW = 0.05;
   var REST_PITCH = 0.075;
   var REST_ZOOM = 1;
-  var GEOMETRY_PRESETS = ["frost", "emerald", "berry"];
+  var GEOMETRY_PRESETS = ["frost", "emerald", "berry", "galaxy", "rose"];
 
   var PALETTES = {
     frost: {
@@ -422,6 +448,18 @@
       mid: [0.44, 0.2, 0.47],
       tip: [0.97, 0.7, 0.84],
       ground: [0.48, 0.31, 0.54]
+    },
+    galaxy: {
+      deep: [0.035, 0.065, 0.23],
+      mid: [0.1, 0.36, 0.66],
+      tip: [1.0, 0.9, 0.7],
+      ground: [0.16, 0.48, 0.7]
+    },
+    rose: {
+      deep: [0.24, 0.035, 0.12],
+      mid: [0.76, 0.23, 0.42],
+      tip: [1.0, 0.83, 0.9],
+      ground: [0.64, 0.24, 0.38]
     }
   };
 
@@ -794,6 +832,159 @@
       ground: generateGround(makeRng(baseSeed ^ 0x6d0a22), palette),
       ambient: generateAmbient(makeRng(baseSeed ^ 0x7e5e77), palette)
     };
+  }
+
+  function generateVortexGeometry(seed) {
+    var baseSeed = (seed >>> 0) || 1225;
+    var rng = makeRng(baseSeed ^ 0x9a7c31);
+    var white = [1.0, 0.95, 0.82];
+    var gold = [1.0, 0.77, 0.4];
+    var cyan = [0.22, 0.68, 1.0];
+    var blue = [0.24, 0.4, 0.95];
+    var pink = [1.0, 0.58, 0.78];
+
+    var galaxy = makeWriter(12000);
+    for (var i = 0; i < 12000; i++) {
+      var r = 0.85 + 3.55 * Math.pow(rng(), 0.82);
+      var arm = Math.floor(rng() * 3);
+      var angle = arm * TAU / 3 + Math.log(r / 0.85) * 2.25 + (rng() - 0.5) * 0.55;
+      var rr = r + (rng() - 0.5) * 0.14;
+      var color;
+      if (r < 1.65) color = mix3(white, gold, rng() * 0.7);
+      else if (r < 2.85) color = mix3(blue, cyan, rng());
+      else color = mix3(gold, white, 0.2 + rng() * 0.65);
+      if (rng() < 0.12) color = mix3(color, white, 0.55);
+      galaxy.add(Math.cos(angle) * rr, 0.03 + rng() * 0.16, Math.sin(angle) * rr * 0.82,
+        color[0], color[1], color[2], 0.28 + 0.56 * rng(),
+        0.032 + 0.03 * Math.pow(rng(), 1.5) + (r < 1.65 ? 0.018 : 0), rng(), 0.45 + rng() * 0.9);
+    }
+
+    var streams = makeWriter(8000);
+    for (var j = 0; j < 8000; j++) {
+      var lane = j % 5;
+      var base = (Math.floor(j / 5) + rng()) / 1600;
+      var y = 0.24 + Math.pow(base, 0.92) * 5.3;
+      var t = clamp((y - 0.32) / 4.58, 0, 1);
+      var radius = treeRadius(t) * 1.05;
+      if (base < 0.17) radius += Math.pow(1 - base / 0.17, 1.6) * 2.25;
+      var sa = lane * TAU / 5 + base * TAU * 1.35 + (rng() - 0.5) * 0.14;
+      var sr = radius + (rng() - 0.5) * 0.16;
+      var sc = rng() < 0.46 ? mix3(white, gold, rng() * 0.7) : (rng() < 0.78 ? mix3(cyan, blue, rng() * 0.5) : mix3(pink, white, rng() * 0.55));
+      streams.add(Math.cos(sa) * sr, y + (rng() - 0.5) * 0.08, Math.sin(sa) * sr,
+        sc[0], sc[1], sc[2], 0.34 + 0.5 * rng(),
+        (rng() < 0.055 ? 0.07 : 0.026) + 0.036 * Math.pow(rng(), 1.4), rng(), 0.55 + rng() * 0.75);
+    }
+
+    var sparkles = makeWriter(170);
+    var sparkPalette = [white, gold, cyan, blue, pink, [0.62, 0.96, 0.86]];
+    var heroSizes = [0.56, 0.4, 0.32, 0.28, 0.24, 0.22];
+    for (var k = 0; k < 170; k++) {
+      var sx, sy, sz, ss;
+      if (k < heroSizes.length) {
+        sx = (rng() - 0.5) * (k === 0 ? 0.1 : 0.75); sy = 5.56 + (rng() - 0.5) * 0.55; sz = (rng() - 0.5) * 0.25; ss = heroSizes[k];
+      } else if (rng() < 0.72) {
+        var st = 0.14 + rng() * 0.82; sy = 0.6 + st * 4.35;
+        var sr2 = treeRadius(st) * (0.7 + 0.3 * rng()); var sa2 = rng() * TAU;
+        sx = Math.cos(sa2) * sr2; sz = Math.sin(sa2) * sr2; ss = 0.12 + rng() * 0.18;
+      } else {
+        var sa3 = rng() * TAU; var sr3 = 1.0 + rng() * 2.5;
+        sx = Math.cos(sa3) * sr3; sz = Math.sin(sa3) * sr3 * 0.82; sy = 0.15 + rng() * 0.55; ss = 0.1 + rng() * 0.16;
+      }
+      var spc = sparkPalette[k % sparkPalette.length];
+      sparkles.add(sx, sy, sz, spc[0], spc[1], spc[2], 0.65 + rng() * 0.32, ss, rng(), 0.55 + rng() * 1.5);
+    }
+
+    var orbits = makeWriter(720);
+    for (var ring = 1; ring <= 3; ring++) {
+      for (var q = 0; q < 240; q++) {
+        var th = q / 240 * TAU + rng() * 0.04;
+        var oc = ring === 1 ? mix3(white, gold, rng() * 0.6) : (ring === 2 ? mix3(cyan, white, rng() * 0.65) : mix3(gold, white, rng() * 0.35));
+        orbits.add(Math.cos(th), Math.sin(th), 0, oc[0], oc[1], oc[2],
+          0.4 + rng() * 0.38, 0.018 + rng() * 0.02, rng(), ring);
+      }
+    }
+    return { galaxy: galaxy.finish(), streams: streams.finish(), sparkles: sparkles.finish(), orbits: orbits.finish() };
+  }
+
+  function generateCrystalGeometry(seed) {
+    var baseSeed = (seed >>> 0) || 1225;
+    var rng = makeRng(baseSeed ^ 0xc0ffee);
+    var white = [1.0, 0.95, 0.98], pink = [1.0, 0.6, 0.8], rose = [1.0, 0.3, 0.6], gold = [1.0, 0.86, 0.72], ice = [0.78, 0.9, 1.0];
+
+    var portal = makeWriter(3200);
+    for (var i = 0; i < 3200; i++) {
+      var ring = i % 3;
+      var a = rng() * TAU;
+      var rx = 2.15 + ring * 0.52 + (rng() - 0.5) * 0.14;
+      var ry = 0.72 + ring * 0.13;
+      var pc = ring === 0 ? mix3(white, gold, rng() * 0.5) : (rng() < 0.6 ? mix3(pink, white, rng() * 0.5) : mix3(rose, pink, rng()));
+      portal.add(Math.cos(a) * rx, 2.9 + Math.sin(a) * ry, Math.sin(a) * rx * 0.2 + (rng() - 0.5) * 0.12,
+        pc[0], pc[1], pc[2], 0.24 + rng() * 0.6, 0.022 + rng() * 0.042, rng(), 0.6 + rng() * 0.8 + ring * 0.25);
+    }
+
+    var gift = makeWriter(920);
+    var hx = 0.72, hy = 0.56, hz = 0.64, gy = 0.72;
+    for (var j = 0; j < 920; j++) {
+      var gx, gy2, gz, gc;
+      if (j < 660) {
+        var edge = Math.floor(rng() * 12), u = rng(), v = rng() < 0.5 ? -1 : 1;
+        var ox = (rng() < 0.5 ? -hx : hx), oy = gy + (rng() < 0.5 ? -hy : hy), oz = v * hz;
+        if (edge < 4) { gx = u * 2 * hx - hx; gy2 = gy - hy; gz = v * hz; }
+        else if (edge < 8) { gx = (rng() < 0.5 ? -hx : hx); gy2 = gy + u * 2 * hy - hy; gz = v * hz; }
+        else { gx = u * 2 * hx - hx; gy2 = gy + (rng() < 0.5 ? -hy : hy); gz = rng() * 2 * hz - hz; }
+        gc = rng() < 0.5 ? mix3(white, pink, rng()) : mix3(pink, gold, rng() * 0.5);
+      } else if (j < 780) {
+        gx = (rng() - 0.5) * 0.28; gy2 = gy + rng() * 2 * hy; gz = hz + 0.01;
+        gc = mix3(gold, white, rng() * 0.55);
+      } else {
+        gx = (rng() - 0.5) * 2 * hx; gy2 = gy + hy; gz = (rng() - 0.5) * 2 * hz;
+        gc = mix3(pink, white, rng() * 0.6);
+      }
+      gift.add(gx, gy2, gz, gc[0], gc[1], gc[2], 0.35 + rng() * 0.5, 0.026 + rng() * 0.028, rng(), rng());
+    }
+
+    var crystals = makeWriter(210);
+    for (var k = 0; k < 210; k++) {
+      var cx, cy, cz, cs, cm, cc;
+      if (k < 24) {
+        var pa = rng() * TAU, pr = 2.15 + (k % 3) * 0.56;
+        cx = Math.cos(pa) * pr; cy = 2.9 + Math.sin(pa) * (0.74 + (k % 3) * 0.13); cz = Math.sin(pa) * pr * 0.22;
+        cs = 0.16 + rng() * 0.2; cm = -0.55 - rng() * 0.4;
+        cc = rng() < 0.5 ? mix3(white, pink, rng() * 0.7) : mix3(pink, rose, rng() * 0.55);
+      } else {
+        var t = 0.1 + rng() * 0.88; cy = 0.6 + t * 4.5;
+        var rad = treeRadius(t) * (0.5 + rng() * 0.56); var ca = rng() * TAU;
+        cx = Math.cos(ca) * rad; cz = Math.sin(ca) * rad; cs = 0.09 + rng() * 0.2; cm = 0.25 + rng() * 0.75;
+        var pick = rng();
+        cc = pick < 0.4 ? mix3(white, pink, rng() * 0.7) : (pick < 0.7 ? mix3(pink, rose, rng() * 0.8) : (pick < 0.88 ? mix3(gold, white, rng() * 0.5) : mix3(ice, white, rng() * 0.5)));
+      }
+      crystals.add(cx, cy, cz, cc[0], cc[1], cc[2], 0.7 + rng() * 0.28, cs, rng(), cm);
+    }
+
+    var heartHalo = makeWriter(420);
+    for (var h = 0; h < 420; h++) {
+      if (h < 300) {
+        var ht = h / 300 * TAU;
+        var hxp = 16 * Math.pow(Math.sin(ht), 3) / 16;
+        var hyp = (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) / 16;
+        var hc = rng() < 0.55 ? mix3(pink, white, rng() * 0.65) : mix3(rose, pink, rng() * 0.6);
+        heartHalo.add(hxp * 0.95 + (rng() - 0.5) * 0.06, hyp * 0.95 + 0.05 + (rng() - 0.5) * 0.06, (rng() - 0.5) * 0.08,
+          hc[0], hc[1], hc[2], 0.4 + rng() * 0.5, 0.026 + rng() * 0.036, rng(), 0);
+      } else {
+        var oa = rng() * TAU, or = 0.78 + (h % 3) * 0.15;
+        var oc = (h % 3) === 0 ? mix3(gold, white, rng() * 0.4) : mix3(pink, white, rng() * 0.65);
+        heartHalo.add(Math.cos(oa) * or, Math.sin(oa) * or * 0.46, (rng() - 0.5) * 0.05,
+          oc[0], oc[1], oc[2], 0.35 + rng() * 0.4, 0.02 + rng() * 0.026, rng(), 1 + (h % 3));
+      }
+    }
+    var shock = makeWriter(520);
+    for (var s = 0; s < 520; s++) {
+      var sha = rng() * TAU;
+      var sc = rng() < 0.55 ? mix3(white, pink, rng() * 0.6) : (rng() < 0.8 ? mix3(pink, rose, rng() * 0.7) : mix3(gold, white, rng() * 0.6));
+      shock.add(Math.cos(sha) * (1.08 + rng() * 0.12), 2.8 + Math.sin(sha) * (0.46 + rng() * 0.04), Math.sin(sha) * 0.55,
+        sc[0], sc[1], sc[2], 0.32 + rng() * 0.45, 0.026 + rng() * 0.04, rng(), rng());
+    }
+    return { portal: portal.finish(), gift: gift.finish(), crystals: crystals.finish(), heartHalo: heartHalo.finish(), shock: shock.finish() };
   }
 
   function normalize3(v) {
@@ -1182,6 +1373,8 @@
     treeRadius: treeRadius,
     coneRadiusAtY: coneRadiusAtY,
     generateGeometry: generateGeometry,
+    generateVortexGeometry: generateVortexGeometry,
+    generateCrystalGeometry: generateCrystalGeometry,
     buildCamera: buildCamera,
     perspective: perspective,
     multiply4: multiply4,
@@ -1237,12 +1430,13 @@
           self._fallback(request.seed, request.resolve);
           return;
         }
+        var payload = { presets: data.presets, vortex: data.vortex || null, crystal: data.crystal || null };
         if (self.cache.size > 3) {
           var oldest = self.cache.keys().next().value;
           self.cache.delete(oldest);
         }
-        self.cache.set(request.seed, data.presets);
-        request.resolve(data.presets);
+        self.cache.set(request.seed, payload);
+        request.resolve(payload);
       };
       this.worker.onerror = function () {
         self.workerFailed = true;
@@ -1270,8 +1464,9 @@
       TM.GEOMETRY_PRESETS.forEach(function (preset) {
         presets[preset] = TM.generateGeometry(seed, preset);
       });
-      self.cache.set(seed, presets);
-      resolve(presets);
+      var payload = { presets: presets, vortex: TM.generateVortexGeometry(seed), crystal: TM.generateCrystalGeometry(seed) };
+      self.cache.set(seed, payload);
+      resolve(payload);
     }, 0);
   };
 
@@ -1343,6 +1538,12 @@
     "uniform float uBrightness;",
     "uniform float uTintAmount;",
     "uniform float uTintGain;",
+    "uniform float uEffectTime;",
+    "uniform float uEffectSpeed;",
+    "uniform float uBurst;",
+    "uniform float uCharge;",
+    "uniform float uRejoin;",
+    "uniform float uShock;",
     "uniform vec2 uShift;",
     "uniform vec3 uAccent;",
     "uniform vec3 uTopperPos;",
@@ -1350,13 +1551,79 @@
     "uniform vec3 uCamUp;",
     "out vec3 vColor;",
     "out float vAlpha;",
+    "out float vPhase;",
+    "vec2 rot2(vec2 p, float a) {",
+    "  float c = cos(a); float s = sin(a);",
+    "  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);",
+    "}",
     "void main() {",
     "  vec3 worldPos = aPos;",
     "  float size = aMisc.x;",
     "  float phase = aMisc.y;",
     "  float motion = aMisc.z;",
     "  float alpha = aColor.a;",
-    "  if (uMode > 3.5) {",
+    "  if (uMode > 10.5) {",
+    "    if (uMode < 11.5) {",
+    "      if (motion < 0.0) {",
+    "        worldPos.xz = rot2(worldPos.xz, uTime * 0.32 * (0.4 + abs(motion)) * uEffectSpeed);",
+    "        worldPos.y += sin(uTime * 0.8 + phase * 6.283) * 0.07;",
+    "      } else {",
+    "        worldPos.xz *= 1.0 - 0.2 * uCharge;",
+    "        vec2 dir = normalize(worldPos.xz + vec2(0.0001));",
+    "        float spread = 0.9 + motion * 1.4 + phase * 0.55;",
+    "        worldPos.x += dir.x * uBurst * spread * 1.6 + sin(phase * 6.283 + uTime * 0.45) * uBurst * 0.55;",
+    "        worldPos.z += dir.y * uBurst * spread * 1.6 + cos(phase * 6.283) * uBurst * 0.35;",
+    "        worldPos.y += uBurst * (0.65 + sin(worldPos.y * 1.5 + phase * 6.283) * 1.15);",
+    "        worldPos.xz = rot2(worldPos.xz, uBurst * (0.8 + phase * 1.3));",
+    "        float crw = clamp((uRejoin - phase * 0.18) / 0.82, 0.0, 1.0);",
+    "        float csw = sin(crw * 3.14159);",
+    "        worldPos.xz = rot2(worldPos.xz, csw * (2.1 + phase * 2.6));",
+    "        worldPos.y += csw * 0.65;",
+    "      }",
+    "    } else if (uMode < 12.5) {",
+    "      worldPos.xz = rot2(worldPos.xz, uTime * (0.16 + motion * 0.16) * uEffectSpeed);",
+    "      worldPos.y += sin(uTime * 0.8 + phase * 6.283) * 0.05;",
+    "    } else if (uMode < 13.5) {",
+    "      if (aPos.y > 1.05) worldPos.y += smoothstep(3.4, 4.5, uEffectTime) * 0.95;",
+    "      worldPos.y += sin(uTime * 1.1 + phase * 6.283) * 0.015;",
+    "      worldPos.xz = rot2(worldPos.xz, sin(uTime * 0.45) * 0.06 * uEffectSpeed);",
+    "    } else if (uMode < 14.5) {",
+    "      float pulse = 1.0 + 0.07 * sin(uTime * 2.3 * uEffectSpeed);",
+    "      vec2 hp = aPos.xy * pulse;",
+    "      if (motion >= 1.0) {",
+    "        hp = rot2(hp, uTime * (0.6 - 0.25 * motion) * uEffectSpeed);",
+    "        hp.x *= 1.0 + 0.16 * fract(motion); hp.y *= 0.42 - 0.08 * fract(motion);",
+    "      }",
+    "      worldPos = uTopperPos + vec3(0.0, 0.02, 0.0) + uCamRight * hp.x + uCamUp * hp.y + vec3(0.0, 0.0, aPos.z);",
+    "    } else {",
+    "      float ss = 1.0 + uShock * 4.2;",
+    "      worldPos.x *= ss; worldPos.z *= ss;",
+    "      worldPos.y = 2.8 + (worldPos.y - 2.8) * ss;",
+    "    }",
+    "  } else if (uMode > 7.5) {",
+    "    if (uMode < 8.5) {",
+    "      vec2 rp = rot2(worldPos.xz, uTime * (0.07 + motion * 0.18) * uEffectSpeed);",
+    "      worldPos.x = rp.x; worldPos.z = rp.y;",
+    "      worldPos.y += sin(uTime * (0.4 + motion * 0.5) + phase * 6.283) * 0.025;",
+    "    } else if (uMode < 9.5) {",
+    "      float spin = uTime * 0.42 * motion * uEffectSpeed;",
+    "      vec2 rp = rot2(worldPos.xz, spin);",
+    "      worldPos.x = rp.x; worldPos.z = rp.y;",
+    "      worldPos.y += sin(uTime * 0.9 + phase * 6.283) * 0.045;",
+    "    } else {",
+    "      worldPos.y += sin(uTime * 0.8 + phase * 6.283) * 0.025;",
+    "    }",
+    "  } else if (uMode > 6.5) {",
+    "    float ring = clamp(floor(aMisc.z + 0.5), 1.0, 3.0);",
+    "    float rx = ring < 1.5 ? 0.78 : (ring < 2.5 ? 0.96 : 1.14);",
+    "    float ry = ring < 1.5 ? 0.25 : (ring < 2.5 ? 0.35 : 0.17);",
+    "    float tilt = ring < 1.5 ? -0.22 : (ring < 2.5 ? 0.34 : 0.08);",
+    "    float spd = ring < 1.5 ? 0.65 : (ring < 2.5 ? -0.48 : 0.4);",
+    "    vec2 op = rot2(aPos.xy, uTime * spd * uEffectSpeed);",
+    "    op = vec2(op.x * rx, op.y * ry);",
+    "    op = rot2(op, tilt);",
+    "    worldPos = uTopperPos + vec3(0.0, 0.04, 0.0) + uCamRight * op.x + uCamUp * op.y;",
+    "  } else if (uMode > 3.5) {",
     "    if (uWeatherMode < 0.5) {",
     "      float fall = 0.25 + motion * 0.42;",
     "      worldPos.y = mod(aPos.y - 1.5 - uTime * fall * uWeatherSpeed, 12.0) - 2.2;",
@@ -1376,6 +1643,26 @@
     "    float floatY = sin(uTime * 0.85) * 0.035 + sin(uTime * 0.33 + 1.4) * 0.02;",
     "    worldPos = uTopperPos + vec3(0.0, floatY, 0.0) + uCamRight * aPos.x + uCamUp * aPos.y + vec3(0.0, 0.0, aPos.z * 0.35);",
     "  }",
+    "  if (uCharge > 0.001 && uMode < 3.5) {",
+    "    worldPos.xz *= 1.0 - 0.2 * uCharge;",
+    "    worldPos.y = 1.0 + (worldPos.y - 1.0) * (1.0 - 0.07 * uCharge);",
+    "  }",
+    "  if (uBurst > 0.001 && uMode < 3.5) {",
+    "    float br = length(worldPos.xz);",
+    "    vec2 dir = worldPos.xz / max(0.001, br);",
+    "    float spread = 1.0 + br * 0.7 + phase * 0.8;",
+    "    worldPos.x += dir.x * uBurst * spread * 1.55 + sin(phase * 6.283) * uBurst * 0.6;",
+    "    worldPos.z += dir.y * uBurst * spread * 1.55;",
+    "    worldPos.y += uBurst * (0.55 + sin(worldPos.y * 1.6 + phase * 6.283) * 1.1);",
+    "    worldPos.xz = rot2(worldPos.xz, uBurst * (0.7 + phase * 1.1));",
+    "  }",
+    "  if (uRejoin > 0.001 && uMode < 3.5) {",
+    "    float rw = clamp((uRejoin - phase * 0.18) / 0.82, 0.0, 1.0);",
+    "    float sw = sin(rw * 3.14159);",
+    "    worldPos.xz = rot2(worldPos.xz, sw * (1.8 + phase * 2.2));",
+    "    worldPos.y += sw * (0.72 + phase * 0.5);",
+    "    worldPos.x += sin(rw * 6.283 + phase * 6.283) * 0.24 * sw;",
+    "  }",
     "  vec4 viewPos = uView * vec4(worldPos, 1.0);",
     "  float depth = max(-viewPos.z, 0.12);",
     "  vec4 clip = uProj * viewPos;",
@@ -1387,6 +1674,19 @@
     "  } else if (uMode < 3.5) {",
     "    float hNorm = clamp((uTopperPos.y + aPos.y) / 6.15, 0.0, 1.0);",
     "    appear = smoothstep(0.0, 0.09, uGrow * 1.18 - hNorm * 0.98);",
+    "  } else if (uMode > 10.5) {",
+    "    if (uMode < 11.5) {",
+    "      if (motion < 0.0) appear = 1.0 - smoothstep(1.9, 2.5, uEffectTime);",
+    "      else appear = smoothstep(4.0 + phase * 0.8, 5.0 + phase * 0.8, uEffectTime);",
+    "    } else if (uMode < 12.5) appear = smoothstep(0.0, 0.6, uEffectTime) * (1.0 - smoothstep(1.9, 2.5, uEffectTime));",
+    "    else if (uMode < 13.5) appear = smoothstep(1.8, 2.6, uEffectTime) * (1.0 - smoothstep(3.8, 4.8, uEffectTime));",
+    "    else if (uMode < 14.5) appear = smoothstep(14.4, 15.6, uEffectTime);",
+    "    else appear = uShock > 0.001 ? (1.0 - smoothstep(0.62, 1.0, uShock)) : 0.0;",
+    "  } else if (uMode > 6.5) {",
+    "    if (uMode < 7.5) appear = smoothstep(2.6, 4.0, uEffectTime);",
+    "    else if (uMode < 8.5) appear = smoothstep(0.0, 0.8, uEffectTime);",
+    "    else if (uMode < 9.5) appear = smoothstep(0.8, 2.2, uEffectTime);",
+    "    else appear = smoothstep(3.3 + phase * 0.9, 4.3 + phase * 0.9, uEffectTime);",
     "  }",
     "  float tw = 1.0;",
     "  if (uMode < 0.5) {",
@@ -1400,8 +1700,20 @@
     "    tw = 0.88 + 0.16 * sin(uTime * (1.5 + motion * 1.4) + phase * 6.283);",
     "  } else if (uMode < 4.5) {",
     "    tw = 1.0;",
-    "  } else {",
+    "  } else if (uMode < 6.5) {",
     "    tw = 0.74 + 0.34 * sin(uTime * (0.5 + motion * 1.1) + phase * 6.283);",
+    "  } else if (uMode < 7.5) {",
+    "    tw = 0.72 + 0.3 * sin(uTime * uEffectSpeed * (0.8 + motion * 1.1) + phase * 6.283);",
+    "  } else if (uMode < 8.5) {",
+    "    tw = 0.88 + 0.22 * sin(uTime * uEffectSpeed * (0.7 + motion * 1.2) + phase * 6.283);",
+    "  } else if (uMode < 9.5) {",
+    "    float pulse = 0.5 + 0.5 * sin(worldPos.y * 1.45 + phase * 6.283 - uTime * uEffectSpeed * 2.0);",
+    "    tw = 0.62 + 0.46 * pow(pulse, 2.2);",
+    "  } else if (uMode < 10.5) {",
+    "    float glint = 0.5 + 0.5 * sin(uTime * uEffectSpeed * (0.8 + motion * 1.5) + phase * 6.283);",
+    "    tw = 0.18 + 0.98 * pow(glint, 2.6);",
+    "  } else {",
+    "    tw = 0.8 + 0.2 * sin(uTime * uEffectSpeed * (0.5 + abs(motion) * 1.2) + phase * 6.283);",
     "  }",
     "  vec3 color = aColor.rgb;",
     "  vec3 tint = uAccent / max(max(uAccent.r, uAccent.g), max(uAccent.b, 0.001));",
@@ -1414,11 +1726,20 @@
     "  float nearFade = 1.0 - smoothstep(4.5, 13.0, depth);",
     "  float fadeDepth = mix(0.66, 1.0, nearFade);",
     "  vColor = color * uBrightness * tw;",
-    "  vAlpha = (uMode > 4.5) ? alpha * tw * 0.95 : alpha * appear * fadeDepth;",
+    "  vPhase = phase;",
+    "  vAlpha = (uMode > 3.5 && uMode < 4.5) ? alpha * appear * fadeDepth : ((uMode > 4.5) ? alpha * tw * 0.95 : alpha * appear * fadeDepth);",
+    "  if (uMode > 6.5) vAlpha = alpha * tw * appear * fadeDepth;",
+    "  if (uMode > 7.5 && uMode < 8.5) vAlpha *= 1.32;",
+    "  else if (uMode > 8.5 && uMode < 9.5) vAlpha *= 1.12;",
+    "  if (uMode > 11.5 && uMode < 12.5) vAlpha *= 1.45;",
+    "  if (uMode > 14.5) vAlpha *= 1.25;",
     "  gl_Position = clip;",
     "  float pxSize = size * uPointScale / depth;",
     "  if (uMode > 2.5 && uMode < 3.5) pxSize *= mix(0.55, 1.0, appear);",
-    "  gl_PointSize = clamp(pxSize, 1.0, 84.0);",
+    "  gl_PointSize = clamp(pxSize, 1.0, 136.0);",
+    "  if (uMode > 7.5 && uMode < 8.5) gl_PointSize = min(136.0, gl_PointSize * 1.5);",
+    "  else if (uMode > 8.5 && uMode < 10.5) gl_PointSize = min(136.0, gl_PointSize * 1.16);",
+    "  if (uMode > 10.5 && uMode < 11.5) gl_PointSize = min(136.0, gl_PointSize * 1.3);",
     "  if (appear < 0.002 || vAlpha < 0.002) {",
     "    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);",
     "    gl_PointSize = 0.0;",
@@ -1431,10 +1752,29 @@
     "precision highp float;",
     "in vec3 vColor;",
     "in float vAlpha;",
+    "in float vPhase;",
     "uniform float uSoftness;",
+    "uniform float uFlare;",
+    "uniform float uMode;",
+    "uniform float uTime;",
     "out vec4 outColor;",
     "void main() {",
     "  vec2 p = gl_PointCoord * 2.0 - 1.0;",
+    "  if (uMode > 10.5 && uMode < 11.5) {",
+    "    float ca = vPhase * 6.283 + uTime * (0.35 + vPhase * 1.1);",
+    "    float cc = cos(ca); float ss = sin(ca);",
+    "    vec2 q = vec2(cc * p.x - ss * p.y, ss * p.x + cc * p.y);",
+    "    float halfW = 0.21 + 0.1 * vPhase;",
+    "    float k = abs(q.x) / halfW + abs(q.y) / 0.88;",
+    "    if (k > 1.0) discard;",
+    "    float facet = smoothstep(0.25, 0.85, q.x * 2.2 + q.y * 0.7 + 0.5);",
+    "    float ridge = exp(-abs(q.x - q.y * 0.28) * 22.0);",
+    "    float rim = smoothstep(0.68, 1.0, k);",
+    "    vec3 cc3 = vColor * (0.6 + 0.62 * facet) + vec3(1.0, 0.9, 0.96) * ridge * 0.5 + vec3(1.0, 0.8, 0.9) * rim * 0.3;",
+    "    float calpha = (1.0 - smoothstep(0.8, 1.0, k)) * (0.5 + 0.5 * vPhase) * vAlpha;",
+    "    outColor = vec4(cc3 * calpha, calpha);",
+    "    return;",
+    "  }",
     "  float d = length(p);",
     "  if (d > 1.0) discard;",
     "  float edge = 1.0 - d;",
@@ -1442,6 +1782,14 @@
     "  float core = smoothstep(0.42, 0.0, d);",
     "  float alpha = halo * vAlpha;",
     "  vec3 col = vColor * (0.72 + core * 1.1);",
+    "  if (uFlare > 0.5) {",
+    "    float rayH = exp(-abs(p.y) * 18.0) * exp(-abs(p.x) * 2.2);",
+    "    float rayV = exp(-abs(p.x) * 18.0) * exp(-abs(p.y) * 2.2);",
+    "    float rayD = (exp(-abs(p.x - p.y) * 17.0) + exp(-abs(p.x + p.y) * 17.0)) * exp(-d * 2.4) * 0.35;",
+    "    float flare = (rayH + rayV + rayD) * (0.5 + 0.5 * halo);",
+    "    col += vColor * (flare * 1.6 + core * 0.8);",
+    "    alpha = min(1.0, max(alpha, flare * vAlpha * 0.9) + core * vAlpha * 0.45);",
+    "  }",
     "  outColor = vec4(col * alpha, alpha);",
     "}"
   ].join("\n");
@@ -1543,11 +1891,21 @@
     "    midColor = vec3(0.035, 0.05, 0.125);",
     "    botColor = vec3(0.012, 0.018, 0.045);",
     "    glowColor = vec3(0.065, 0.115, 0.24);",
-    "  } else {",
+    "  } else if (uBackgroundMode < 2.5) {",
     "    topColor = vec3(0.028, 0.016, 0.05);",
     "    midColor = vec3(0.11, 0.055, 0.11);",
     "    botColor = vec3(0.018, 0.014, 0.029);",
     "    glowColor = vec3(0.24, 0.105, 0.145);",
+    "  } else if (uBackgroundMode < 3.5) {",
+    "    topColor = vec3(0.012, 0.014, 0.038);",
+    "    midColor = vec3(0.035, 0.052, 0.128);",
+    "    botColor = vec3(0.012, 0.016, 0.04);",
+    "    glowColor = vec3(0.12, 0.16, 0.36);",
+    "  } else {",
+    "    topColor = vec3(0.026, 0.006, 0.022);",
+    "    midColor = vec3(0.12, 0.025, 0.075);",
+    "    botColor = vec3(0.022, 0.006, 0.024);",
+    "    glowColor = vec3(0.34, 0.085, 0.18);",
     "  }",
     "  vec3 bg = mix(topColor, midColor, smoothstep(0.0, 0.62, uv.y));",
     "  bg = mix(bg, botColor, smoothstep(0.55, 1.0, uv.y));",
@@ -1564,6 +1922,23 @@
     "    float w2 = uv.y - (0.27 + 0.075 * sin(x * 1.25 + 1.6 - uTime * 0.028));",
     "    float band2 = exp(-w2 * w2 * 90.0) * (0.35 + 0.65 * fbm(vec2(x * 2.3 - uTime * 0.02, uv.y * 4.5 + 3.1)));",
     "    bg += vec3(0.13, 0.52, 0.43) * band1 * 0.34 + vec3(0.36, 0.19, 0.62) * band2 * 0.31;",
+    "  }",
+    "  if (uBackgroundMode > 2.5 && uBackgroundMode < 3.5) {",
+    "    float nx = uv.x * uAspect;",
+    "    float n1 = fbm(vec2(nx * 1.15 + 1.7, uv.y * 2.7 - 0.6));",
+    "    float n2 = fbm(vec2(nx * 2.1 - 2.3, uv.y * 4.4 + 4.1));",
+    "    float cloud = smoothstep(0.46, 0.82, n1) * smoothstep(0.15, 0.75, uv.y);",
+    "    bg += vec3(0.05, 0.12, 0.4) * cloud * 0.34;",
+    "    bg += vec3(0.25, 0.13, 0.42) * smoothstep(0.56, 0.88, n2) * 0.15;",
+    "    bg += vec3(0.72, 0.45, 0.2) * smoothstep(0.6, 0.88, n1 * n2 * 2.2) * 0.13;",
+    "  }",
+    "  if (uBackgroundMode > 3.5) {",
+    "    float rx = uv.x * uAspect;",
+    "    float rn1 = fbm(vec2(rx * 1.2 + 3.1, uv.y * 2.9 - 0.4));",
+    "    float rn2 = fbm(vec2(rx * 2.2 - 1.7, uv.y * 4.6 + 2.8));",
+    "    bg += vec3(0.32, 0.035, 0.14) * smoothstep(0.43, 0.82, rn1) * smoothstep(0.1, 0.8, uv.y) * 0.8;",
+    "    bg += vec3(0.55, 0.14, 0.32) * smoothstep(0.56, 0.9, rn2) * 0.26;",
+    "    bg += vec3(0.9, 0.55, 0.5) * smoothstep(0.62, 0.9, rn1 * rn2 * 2.2) * 0.16;",
     "  }",
     "  vec2 sp = vec2(uv.x * uAspect, uv.y) * vec2(105.0, 86.0);",
     "  vec2 cell = floor(sp);",
@@ -1667,6 +2042,7 @@
     this.raf = 0;
     this.simTime = 0;
     this.growStart = 0;
+    this.effectStart = 0;
     this.lastTime = 0;
     this.reduced = false;
     this.qualityMode = "auto";
@@ -1681,6 +2057,10 @@
     this.targets = null;
     this.geometryByPreset = {};
     this.buffersByPreset = {};
+    this.vortexGeometry = null;
+    this.vortexBuffers = null;
+    this.crystalGeometry = null;
+    this.crystalBuffers = null;
     this.geometry = null;
     this.buffers = null;
     this.geometrySeed = 0;
@@ -1730,7 +2110,7 @@
       try {
         gl = self.gl;
         self._initPrograms();
-        self._uploadGeometryFromPresets(self.geometryByPreset);
+        self._uploadGeometryFromPresets(self.geometryByPreset, self.vortexGeometry, self.crystalGeometry);
         self._initTargetsPlan(self._computePlan(self.canvas.width, self.canvas.height));
         self.lost = false;
         self.lastTime = performance.now();
@@ -1955,6 +2335,23 @@
     }, this);
     this.buffersByPreset = {};
     this.buffers = null;
+    if (this.vortexBuffers) {
+      Object.keys(this.vortexBuffers).forEach(function (key) {
+        var buffer = this.vortexBuffers[key];
+        try {
+          context.deleteVertexArray(buffer.vao);
+          context.deleteBuffer(buffer.vbo);
+        } catch (error) { /* noop */ }
+      }, this);
+    }
+    this.vortexBuffers = null;
+    if (this.crystalBuffers) {
+      Object.keys(this.crystalBuffers).forEach(function (key) {
+        var buffer = this.crystalBuffers[key];
+        try { context.deleteVertexArray(buffer.vao); context.deleteBuffer(buffer.vbo); } catch (error) {}
+      }, this);
+    }
+    this.crystalBuffers = null;
   };
 
   WebGLTreeRenderer.prototype._createPointBuffer = function (particleBuffer) {
@@ -1986,9 +2383,11 @@
     this.activePresetId = id;
   };
 
-  WebGLTreeRenderer.prototype._uploadGeometryFromPresets = function (presets) {
+  WebGLTreeRenderer.prototype._uploadGeometryFromPresets = function (presets, vortexGeo, crystalGeo) {
     if (this.lost || !this.gl) return;
     if (presets) this.geometryByPreset = presets;
+    if (vortexGeo !== undefined) this.vortexGeometry = vortexGeo;
+    if (crystalGeo !== undefined) this.crystalGeometry = crystalGeo;
     this._clearBufferObjects();
     var TM_PRESETS = TM.GEOMETRY_PRESETS;
     for (var p = 0; p < TM_PRESETS.length; p++) {
@@ -2003,15 +2402,37 @@
       }
       this.buffersByPreset[preset] = map;
     }
+    if (this.vortexGeometry) {
+      this.vortexBuffers = {};
+      for (var vname in this.vortexGeometry) {
+        if (!Object.prototype.hasOwnProperty.call(this.vortexGeometry, vname)) continue;
+        var vb = this.vortexGeometry[vname];
+        if (!vb || !vb.data) continue;
+        this.vortexBuffers[vname] = this._createPointBuffer(vb);
+      }
+    }
+    if (this.crystalGeometry) {
+      this.crystalBuffers = {};
+      for (var cname in this.crystalGeometry) {
+        if (!Object.prototype.hasOwnProperty.call(this.crystalGeometry, cname)) continue;
+        var cb = this.crystalGeometry[cname];
+        if (cb && cb.data) this.crystalBuffers[cname] = this._createPointBuffer(cb);
+      }
+    }
     this.geometrySeed = this.geometryByPreset.frost ? this.geometryByPreset.frost.seed : this.config.tree.seed;
     this._activatePreset(this.config.scene.preset);
   };
 
-  WebGLTreeRenderer.prototype.setGeometry = function (presets) {
-    if (!presets) return;
+  WebGLTreeRenderer.prototype.setGeometry = function (payload) {
+    if (!payload) return;
+    var presets = payload.presets || payload;
+    var vortex = payload.vortex !== undefined ? payload.vortex : this.vortexGeometry;
+    var crystal = payload.crystal !== undefined ? payload.crystal : this.crystalGeometry;
     this.geometryByPreset = presets;
+    this.vortexGeometry = vortex;
+    this.crystalGeometry = crystal;
     if (this.lost || !this.gl) return;
-    this._uploadGeometryFromPresets(presets);
+    this._uploadGeometryFromPresets(presets, vortex, crystal);
     this._activatePreset(this.config.scene.preset);
     this._needsRender = true;
     this._kickLoop();
@@ -2020,6 +2441,8 @@
   WebGLTreeRenderer.prototype._deleteGeometry = function () {
     this._clearBufferObjects();
     this.geometryByPreset = {};
+    this.vortexGeometry = null;
+    this.crystalGeometry = null;
     this.geometry = null;
   };
 
@@ -2040,6 +2463,7 @@
     var prev = this.config;
     var qualityChanged = next.scene.quality !== this.qualityMode;
     var presetChanged = next.scene.preset !== prev.scene.preset;
+    var effectChanged = next.scene.effect !== prev.scene.effect;
     var backgroundChanged = next.scene.background !== prev.scene.background || next.scene.haze !== prev.scene.haze;
     this.config = next;
     this.orbit.setAuto(next.scene.autoRotate);
@@ -2054,7 +2478,12 @@
     } else if (presetChanged || backgroundChanged) {
       this._bgDirty = true;
     }
+    if (backgroundChanged) this._bgDirty = true;
     if (presetChanged) this._activatePreset(next.scene.preset);
+    if (effectChanged) {
+      this.effectStart = this.simTime;
+      if (next.scene.effect !== "classic") this.growStart = this.simTime;
+    }
     this._needsRender = true;
     this._kickLoop();
   };
@@ -2079,6 +2508,7 @@
 
   WebGLTreeRenderer.prototype.replay = function () {
     this.growStart = this.simTime;
+    this.effectStart = this.simTime;
     this._needsRender = true;
     this._kickLoop();
   };
@@ -2198,7 +2628,24 @@
     var context = this.gl;
     var u = this.point.uniforms;
     var config = this.config;
-    var grow = info.forceGrow ? 1 : (this.reduced ? TM.clamp((this.simTime - this.growStart) / 0.78, 0, 1) : TM.clamp((this.simTime - this.growStart) / 3.8, 0, 1));
+    var vortex = config.scene.effect === "vortex";
+    var crystal = config.scene.effect === "crystal";
+    var growSpan = vortex ? 4.2 : (crystal ? 3.0 : 3.8);
+    var growDelay = crystal ? 4.0 : 0;
+    var grow = info.forceGrow ? 1 : (this.reduced ? TM.clamp((this.simTime - this.growStart) / 0.78, 0, 1) : TM.clamp((this.simTime - this.growStart - growDelay) / growSpan, 0, 1));
+    var effectTime = (info.forceGrow || this.reduced) ? 99 : Math.max(0, this.simTime - this.effectStart);
+    var charge = 0, burst = 0, rejoin = 0, shock = 0;
+    if (crystal && !info.forceGrow && !this.reduced) {
+      var cs = TM.clamp((effectTime - 7.8) / 1.1, 0, 1);
+      var co = TM.clamp((effectTime - 9.15) / 0.2, 0, 1);
+      charge = cs * cs * (3 - 2 * cs) * (1 - co * co * (3 - 2 * co));
+      var ex = TM.clamp((effectTime - 9.15) / 0.35, 0, 1);
+      var expand = 1 - Math.pow(1 - ex, 3);
+      var rj = TM.clamp((effectTime - 10.9) / 2.9, 0, 1);
+      rejoin = rj * rj * (3 - 2 * rj);
+      burst = expand * (1 - rejoin);
+      shock = TM.clamp((effectTime - 9.12) / 1.15, 0, 1);
+    }
     var accent = SL.hexToRgb(config.tree.accent);
     var weatherMode = config.scene.weather === "snow" ? 0 : (config.scene.weather === "motes" ? 1 : 2);
     context.useProgram(this.point.program);
@@ -2208,6 +2655,12 @@
     context.uniform1f(u.uZoom, info.framing.zoom);
     context.uniform1f(u.uPointScale, info.particleH * 0.5 * TM.FOCAL * info.framing.zoom);
     context.uniform1f(u.uGrow, grow);
+    context.uniform1f(u.uEffectTime, effectTime);
+    context.uniform1f(u.uEffectSpeed, this.reduced ? 0.0 : 1.0);
+    context.uniform1f(u.uBurst, burst);
+    context.uniform1f(u.uCharge, charge);
+    context.uniform1f(u.uRejoin, rejoin);
+    context.uniform1f(u.uShock, shock);
     context.uniform1f(u.uWeatherMode, weatherMode);
     context.uniform1f(u.uWeatherSpeed, config.scene.speed / 100);
     context.uniform1f(u.uWind, config.scene.wind / 100);
@@ -2219,7 +2672,7 @@
     context.uniform3f(u.uCamUp, info.camera.up[0], info.camera.up[1], info.camera.up[2]);
   };
 
-  WebGLTreeRenderer.prototype._callPoints = function (buffer, count, mode, softness, tintAmount, tintGain) {
+  WebGLTreeRenderer.prototype._callPoints = function (buffer, count, mode, softness, tintAmount, tintGain, flare) {
     if (!buffer || count <= 0) return;
     var context = this.gl;
     var u = this.point.uniforms;
@@ -2227,6 +2680,7 @@
     context.uniform1f(u.uSoftness, softness);
     context.uniform1f(u.uTintAmount, tintAmount);
     context.uniform1f(u.uTintGain, tintGain == null ? 1 : tintGain);
+    context.uniform1f(u.uFlare, flare ? 1 : 0);
     context.bindVertexArray(buffer.vao);
     context.drawArrays(context.POINTS, 0, Math.min(buffer.count, Math.floor(count)));
   };
@@ -2259,7 +2713,7 @@
       context.useProgram(this.scene.program);
       var su = this.scene.uniforms;
       context.uniform1f(su.uTime, this.simTime);
-      context.uniform1f(su.uBackgroundMode, config.scene.background === "night" ? 0 : (config.scene.background === "aurora" ? 1 : 2));
+      context.uniform1f(su.uBackgroundMode, config.scene.background === "night" ? 0 : (config.scene.background === "aurora" ? 1 : (config.scene.background === "dusk" ? 2 : (config.scene.background === "nebula" ? 3 : 4))));
       context.uniform1f(su.uHaze, config.scene.haze / 100);
       context.uniform1f(su.uAspect, targetW / targetH);
       context.bindVertexArray(this.fsVao);
@@ -2272,6 +2726,10 @@
     var geo = this.geometry;
     var q = this.qualityScale * plan.countScale;
     var mobile = this.isMobile;
+    var vortex = config.scene.effect === "vortex";
+    var crystal = config.scene.effect === "crystal";
+    var vortexBuffers = this.vortexBuffers;
+    var crystalBuffers = this.crystalBuffers;
     if (buffers && geo) {
       var scalar = (mobile ? 0.58 : 0.92) * q;
       context.bindFramebuffer(context.FRAMEBUFFER, targets.particle.fbo);
@@ -2284,7 +2742,12 @@
       this._bindPointUniforms(info);
 
       this._callPoints(buffers.ambient, Math.floor(geo.ambient.count * scalar), 5, 2.22, 0.0, 1.0);
-      this._callPoints(buffers.ground, Math.floor(geo.ground.count * scalar), 5, 2.05, 0.0, 1.0);
+      if (vortex && vortexBuffers && vortexBuffers.galaxy) {
+        var galaxyCount = Math.floor(vortexBuffers.galaxy.count * Math.min(1, q) * (mobile ? 0.55 : 1));
+        this._callPoints(vortexBuffers.galaxy, galaxyCount, 8, 2.15, 0.0, 1.0);
+      } else if (!crystal) {
+        this._callPoints(buffers.ground, Math.floor(geo.ground.count * scalar), 5, 2.05, 0.0, 1.0);
+      }
       this._callPoints(buffers.tree, Math.floor(geo.tree.count * scalar), 0, 2.22, 0.0, 1.0);
       if (config.tree.ribbon) {
         this._callPoints(buffers.ribbon, geo.ribbon.count, 1, 2.52, 0.88, 1.02);
@@ -2294,6 +2757,34 @@
         this._callPoints(buffers.star, Math.floor(geo.star.count * (mobile ? 0.68 : 1) * q), 3, 2.25, 0.64, 1.06);
       } else if (config.tree.topper === "heart") {
         this._callPoints(buffers.heart, Math.floor(geo.heart.count * (mobile ? 0.68 : 1) * q), 3, 2.25, 0.64, 1.06);
+      }
+      if (vortex && vortexBuffers) {
+        if (vortexBuffers.streams) {
+          this._callPoints(vortexBuffers.streams, Math.floor(vortexBuffers.streams.count * Math.min(1, q) * (mobile ? 0.5 : 1)), 9, 2.38, 0.0, 1.0);
+        }
+        if (vortexBuffers.orbits && config.tree.topper !== "none") {
+          this._callPoints(vortexBuffers.orbits, Math.floor(vortexBuffers.orbits.count * Math.min(1, q) * (mobile ? 0.72 : 1)), 7, 2.45, 0.0, 1.0);
+        }
+        if (vortexBuffers.sparkles) {
+          this._callPoints(vortexBuffers.sparkles, Math.floor(vortexBuffers.sparkles.count * Math.min(1, q) * (mobile ? 0.82 : 1)), 10, 1.0, 0.0, 1.0, 1);
+        }
+      }
+      if (crystal && crystalBuffers) {
+        if (crystalBuffers.portal) {
+          this._callPoints(crystalBuffers.portal, Math.floor(crystalBuffers.portal.count * Math.min(1, q) * (mobile ? 0.65 : 1)), 12, 2.15, 0.0, 1.0);
+        }
+        if (crystalBuffers.gift) {
+          this._callPoints(crystalBuffers.gift, Math.floor(crystalBuffers.gift.count * Math.min(1, q) * (mobile ? 0.72 : 1)), 13, 2.25, 0.0, 1.0);
+        }
+        if (crystalBuffers.crystals) {
+          this._callPoints(crystalBuffers.crystals, Math.floor(crystalBuffers.crystals.count * Math.min(1, q) * (mobile ? 0.82 : 1)), 11, 1.0, 0.0, 1.0);
+        }
+        if (crystalBuffers.heartHalo) {
+          this._callPoints(crystalBuffers.heartHalo, Math.floor(crystalBuffers.heartHalo.count * Math.min(1, q) * (mobile ? 0.82 : 1)), 14, 2.0, 0.0, 1.0);
+        }
+        if (crystalBuffers.shock) {
+          this._callPoints(crystalBuffers.shock, Math.floor(crystalBuffers.shock.count * Math.min(1, q) * (mobile ? 0.75 : 1)), 15, 2.0, 0.0, 1.0);
+        }
       }
       if (config.scene.weather !== "none" && config.scene.intensity > 0) {
         var weatherCount = Math.floor(2000 * (config.scene.intensity / 100) * (mobile ? 0.64 : 1) * q);
@@ -2493,6 +2984,18 @@
       mid: [0.22, 0.12, 0.21],
       bot: [0.042, 0.032, 0.062],
       glow: [0.45, 0.23, 0.27]
+    },
+    nebula: {
+      top: [0.016, 0.02, 0.06],
+      mid: [0.04, 0.07, 0.19],
+      bot: [0.018, 0.024, 0.062],
+      glow: [0.14, 0.22, 0.5]
+    },
+    roseNight: {
+      top: [0.04, 0.012, 0.03],
+      mid: [0.17, 0.04, 0.095],
+      bot: [0.035, 0.01, 0.028],
+      glow: [0.42, 0.12, 0.22]
     }
   };
 
@@ -2522,6 +3025,9 @@
     this.focusRect = { x: 0, y: 0, width: 1, height: 1 };
     this.geometry = null;
     this.geometryByPreset = {};
+    this.vortexGeometry = null;
+    this.crystalGeometry = null;
+    this.vortexClasses = null;
     this.geoKey = "";
     this.resourceKey = "";
     this.sprites = [];
@@ -2614,11 +3120,23 @@
       ambient: classifyBuffer(this.geometry.ambient, this.colorList),
       snow: classifyBuffer(this.geometry.snow, this.colorList)
     };
+    this.vortexClasses = null;
+    if (this.vortexGeometry) {
+      this.vortexClasses = {};
+      for (var vk in this.vortexGeometry) {
+        if (this.vortexGeometry[vk] && this.vortexGeometry[vk].data) {
+          this.vortexClasses[vk] = classifyBuffer(this.vortexGeometry[vk], this.colorList);
+        }
+      }
+    }
     this.resourceKey = resourceKey;
   };
 
-  Canvas2DTreeRenderer.prototype.setGeometry = function (presets) {
-    this.geometryByPreset = presets || {};
+  Canvas2DTreeRenderer.prototype.setGeometry = function (payload) {
+    if (!payload) return;
+    this.geometryByPreset = payload.presets || payload;
+    this.vortexGeometry = payload.vortex || null;
+    this.crystalGeometry = payload.crystal || null;
     this.resourceKey = "";
     this._ensureResources();
     this._needsRender = true;
@@ -2791,6 +3309,22 @@
       this._auroraEllipse(ac, w * 0.42, h * 0.23, w * 0.48, h * 0.09, -0.15, [0.2, 0.78, 0.64], 0.23);
       this._auroraEllipse(ac, w * 0.66, h * 0.33, w * 0.44, h * 0.08, -0.09, [0.5, 0.31, 0.86], 0.2);
       this._auroraEllipse(ac, w * 0.30, h * 0.38, w * 0.36, h * 0.07, 0.13, [0.18, 0.56, 0.7], 0.16);
+    } else if (config.scene.background === "nebula") {
+      aurora = document.createElement("canvas");
+      aurora.width = base.width;
+      aurora.height = base.height;
+      var nc = aurora.getContext("2d");
+      this._auroraEllipse(nc, w * 0.68, h * 0.27, w * 0.5, h * 0.16, -0.2, [0.2, 0.38, 0.9], 0.24);
+      this._auroraEllipse(nc, w * 0.45, h * 0.42, w * 0.42, h * 0.12, 0.1, [0.5, 0.32, 0.78], 0.17);
+      this._auroraEllipse(nc, w * 0.82, h * 0.52, w * 0.22, h * 0.08, -0.3, [0.9, 0.62, 0.32], 0.12);
+    } else if (config.scene.background === "roseNight") {
+      aurora = document.createElement("canvas");
+      aurora.width = base.width;
+      aurora.height = base.height;
+      var rc = aurora.getContext("2d");
+      this._auroraEllipse(rc, w * 0.64, h * 0.3, w * 0.52, h * 0.16, -0.2, [0.95, 0.25, 0.52], 0.25);
+      this._auroraEllipse(rc, w * 0.36, h * 0.44, w * 0.4, h * 0.1, 0.12, [0.72, 0.18, 0.42], 0.2);
+      this._auroraEllipse(rc, w * 0.78, h * 0.48, w * 0.22, h * 0.08, -0.25, [1.0, 0.68, 0.62], 0.13);
     }
     this._bgCacheKey = key;
     this._bgCacheData = { base: base, aurora: aurora };
@@ -2974,9 +3508,18 @@
     o.stride = Math.max(1, Math.ceil(geometry.ambient.count * 0.92 * density / 620));
     o.sizeMul = 1.42; o.alphaMul = 0.64;
     this._drawBuffer(ctx, geometry.ambient, this.classes.ambient, 5, o);
-    o.stride = Math.max(1, Math.ceil(geometry.ground.count * 0.92 * density / 640));
-    o.sizeMul = 1.46; o.alphaMul = 0.7;
-    this._drawBuffer(ctx, geometry.ground, this.classes.ground, 5, o);
+    var vortex = config.scene.effect === "vortex" && this.vortexGeometry && this.vortexClasses;
+    if (vortex) {
+      if (this.vortexGeometry.galaxy) {
+        o.stride = Math.max(1, Math.ceil(this.vortexGeometry.galaxy.count / (mobile ? 1300 : 2300)));
+        o.sizeMul = 1.55; o.alphaMul = 0.14;
+        this._drawBuffer(ctx, this.vortexGeometry.galaxy, this.vortexClasses.galaxy, 5, o);
+      }
+    } else {
+      o.stride = Math.max(1, Math.ceil(geometry.ground.count * 0.92 * density / 640));
+      o.sizeMul = 1.46; o.alphaMul = 0.7;
+      this._drawBuffer(ctx, geometry.ground, this.classes.ground, 5, o);
+    }
     o.stride = Math.max(1, Math.ceil(geometry.tree.count * 0.92 * density / (mobile ? 3400 : 5600)));
     o.sizeMul = 1.38; o.alphaMul = 0.44;
     this._drawBuffer(ctx, geometry.tree, this.classes.tree, 0, o);
@@ -2989,6 +3532,17 @@
     o.sizeMul = 1.55; o.alphaMul = 0.68;
     if (config.tree.topper === "star") this._drawBuffer(ctx, geometry.star, null, 3, o);
     else if (config.tree.topper === "heart") this._drawBuffer(ctx, geometry.heart, null, 3, o);
+    if (vortex) {
+      if (this.vortexGeometry.streams) {
+        o.stride = Math.max(1, Math.ceil(this.vortexGeometry.streams.count / (mobile ? 700 : 1300)));
+        o.sizeMul = 1.45; o.alphaMul = 0.2;
+        this._drawBuffer(ctx, this.vortexGeometry.streams, this.vortexClasses.streams, 5, o);
+      }
+      if (this.vortexGeometry.sparkles) {
+        o.stride = 2; o.sizeMul = 1.7; o.alphaMul = 0.55;
+        this._drawBuffer(ctx, this.vortexGeometry.sparkles, this.vortexClasses.sparkles, 5, o);
+      }
+    }
     if (config.scene.weather !== "none" && config.scene.intensity > 0) {
       var targetSnow = 2000 * (config.scene.intensity / 100) * (mobile ? 0.64 : 1) * q;
       o.stride = Math.max(1, Math.ceil(geometry.snow.count / Math.max(80, targetSnow)));
@@ -5160,6 +5714,7 @@
     this._updateFocusRectSoon();
     this.renderer.setActive(true);
     if (!this.paused) this.renderer.replay();
+    this._restartTitleIntro();
   };
 
   WinterStarApp.prototype._reloadGeometry = function (seed) {
@@ -5323,6 +5878,9 @@
     setText("#card-aside-name", recipient);
     this.bookCover.dataset.cover = c.letter.cover;
     this.cardScene.dataset.cover = c.letter.cover;
+    this.app.dataset.effect = c.scene.effect;
+    this.app.dataset.codePoem = c.scene.codePoem ? "true" : "false";
+    setText(".eyebrow-copy", c.scene.effect === "vortex" ? "A GALAXY FOR WINTER · 2026" : "A WISH UNDER THE STARS");
     this.treeLetterMessage = this.root.querySelector("#tree-letter-message");
     this._syncSoundUi();
     this._updateDockCaption();
@@ -5346,9 +5904,11 @@
   WinterStarApp.prototype._commitConfig = function (next, options) {
     options = options || {};
     var previousSeed = this.config.tree.seed;
+    var previousEffect = this.config.scene.effect;
     this.config = SL.normalizeConfig(next);
     var needsControls = options.source !== "control" && options.source !== "caption";
     this.applyConfig({ controls: needsControls });
+    if (this.config.scene.effect !== previousEffect && this.config.scene.effect === "vortex") this._restartTitleIntro();
     this._syncAudioEngine();
     this._scheduleDraftSave();
     if (this.config.tree.seed !== previousSeed) this._reloadGeometry(this.config.tree.seed);
@@ -5569,6 +6129,7 @@
     if (this.paused === paused) return;
     this.paused = paused;
     if (this._graphicsReady && this.renderer) this.renderer.setPaused(paused);
+    this.app.dataset.paused = paused ? "true" : "false";
     this.audio.setPaused(paused);
     this._setPausedUi(paused);
   };
@@ -5577,7 +6138,22 @@
     if (!this.story || this.story.scene !== "tree" || this._swappingRenderer) return;
     if (this.paused) this.setPaused(false);
     if (this._graphicsReady && this.renderer) this.renderer.replay();
+    this._restartTitleIntro();
     this.audio.retry();
+  };
+
+  WinterStarApp.prototype._restartTitleIntro = function () {
+    var overlay = this.root.querySelector(".letter-overlay");
+    if (!overlay) return;
+    overlay.style.animation = "none";
+    void overlay.offsetWidth;
+    overlay.style.animation = "";
+    var poem = this.root.querySelector(".code-poem");
+    if (poem) {
+      poem.classList.remove("is-typing");
+      void poem.offsetWidth;
+      poem.classList.add("is-typing");
+    }
   };
 
   WinterStarApp.prototype.toggleSound = function () {
